@@ -1,0 +1,45 @@
+
+name: Unpack QC Vault project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Verify and extract project archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="QC-Vault-Cloudflare-Migration.zip"
+          test -f "$ARCHIVE" || { echo "Archive not found: $ARCHIVE"; exit 1; }
+          echo "33ef205c70d8c4a624848d3241e7217f8b6416d7008267b5c5aeca79c218ac3f  $ARCHIVE" | sha256sum --check -
+          TEMP_DIR="$(mktemp -d)"
+          unzip -q "$ARCHIVE" -d "$TEMP_DIR"
+          SOURCE_DIR="$TEMP_DIR/QC-Vault"
+          test -f "$SOURCE_DIR/package.json" || { echo "Expected project folder not found in archive"; exit 1; }
+          rsync -a "$SOURCE_DIR/" ./
+          rm -rf "$TEMP_DIR"
+
+      - name: Commit extracted project on a separate branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          BRANCH="restore-cloudflare-project"
+          if git ls-remote --exit-code --heads origin "$BRANCH" >/dev/null 2>&1; then
+            echo "Branch $BRANCH already exists. Refusing to overwrite it."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add -A
+          git commit -m "Extract Cloudflare-ready QC Vault project"
+          git push origin "$BRANCH"
