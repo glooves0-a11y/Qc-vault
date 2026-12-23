@@ -1,0 +1,49 @@
+# QC Vault — move away from Replit
+
+## Chosen stack
+
+- **GitHub** — source control and the permanent home of the project.
+- **Cloudflare Pages** — static frontend hosting and preview deployments.
+- **Cloudflare Workers + D1** — planned API/database home once the existing Express/Postgres routes are ported and tested. Do not point production traffic at an incomplete worker.
+- **GitHub Codespaces** — optional browser-based development environment. On a personal GitHub Free account, the included quota is 120 core-hours and 15 GB-month storage; stop Codespaces when finished to preserve quota.
+
+Target running cost: **£0/month initially**, subject to Cloudflare/GitHub current free-plan limits and any external API provider charges.
+
+## What has been made hosting-neutral
+
+- Removed the Vite config's hard dependency on Replit runtime plugins and Replit-only environment variables.
+- Vite now builds to `artifacts/qc-vault/dist/public` with a normal `/` base path.
+- Added `wrangler.toml` for Cloudflare Pages project configuration.
+- Kept the existing React shell, static QC Vault prototype, recommendation engine, and local browser storage untouched.
+
+## Deploy the frontend on Cloudflare Pages
+
+1. Create a GitHub repository named `qc-vault` and upload/push the contents of this project folder (the folder containing this file, not the outer ZIP).
+2. In Cloudflare Dashboard, open **Workers & Pages → Create → Pages → Connect to Git** and connect the `qc-vault` repository.
+3. Configure the build:
+   - Framework preset: **None**
+   - Build command: `corepack enable && corepack prepare pnpm@10.28.0 --activate && pnpm install --no-frozen-lockfile && pnpm --filter @workspace/qc-vault build`
+   - Build output directory: `artifacts/qc-vault/dist/public`
+   - Root directory: `/` (repository root)
+4. Deploy. Cloudflare will provide a `*.pages.dev` address. Test it on iPhone Safari before connecting a custom domain.
+
+## Important: API backend is a separate migration
+
+The frontend can be hosted as a static site now. The existing Express API and PostgreSQL/Drizzle workspace are **not** automatically hosted by Pages. Qualit.ly live search and any server-only integrations will remain unavailable until the API is ported to Cloudflare Workers (or another Node host) and a database is provisioned. Do not put `QUALITLY_API_KEY` in frontend variables or commit it to GitHub. Add it only as a server-side secret after the Worker exists.
+
+## Local / Codespaces development
+
+From the repository root:
+
+```bash
+corepack enable
+corepack prepare pnpm@10.28.0 --activate
+pnpm install --no-frozen-lockfile
+pnpm --filter @workspace/qc-vault dev
+```
+
+Open the forwarded port 5173 preview. Stop the Codespace when not actively using it.
+
+## No paid services enabled
+
+No paid hosting, add-ons, research credits, or API subscriptions have been enabled by this migration. Check the current provider dashboard limits before enabling any paid tier.

@@ -1,0 +1,10 @@
+{
+  "name": "QC Vault",
+  "short_name": "QC Vault",
+  "description": "Product discovery and QC evidence organiser",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": []
+}

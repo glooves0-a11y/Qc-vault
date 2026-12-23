@@ -1,0 +1,758 @@
+/*
+ * QC Vault — restrained monochrome theme
+ * Link after the document's existing styles. Color and interaction-state
+ * overrides only; the original layout, spacing and behavior remain intact.
+ */
+
+:root {
+  color-scheme: light;
+  --qcv-paper: #fff;
+  --qcv-ink: #111;
+  --qcv-muted: #666;
+  --qcv-line: #d8d8d8;
+  --qcv-line-strong: #999;
+  --qcv-soft: #f5f5f5;
+  --qcv-black: #111;
+}
+
+html,
+body,
+.app,
+#qcv-functional {
+  background: var(--qcv-paper) !important;
+  color: var(--qcv-ink) !important;
+}
+
+body,
+.app,
+#qcv-functional {
+  color-scheme: light;
+}
+
+/* Active app tokens and all functional surfaces */
+#qcv-functional {
+  --qbg: #fff !important;
+  --qpanel: #fff !important;
+  --qpanel2: #fff !important;
+  --qline: #d8d8d8 !important;
+  --qtext: #111 !important;
+  --qmuted: #666 !important;
+  --qaccent: #111 !important;
+}
+
+#qcv-functional *,
+.app * {
+  scrollbar-color: #bdbdbd transparent;
+}
+
+#qcv-functional .qtop,
+.topbar {
+  background: #fff !important;
+  border-color: var(--qcv-line) !important;
+  color: var(--qcv-ink) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+#qcv-functional .qbrand,
+#qcv-functional .qbrand em,
+.brand,
+.brand span,
+.qcv-sidebrand,
+.qcv-sidebrand span {
+  color: var(--qcv-ink) !important;
+}
+
+#qcv-functional .qicon,
+#qcv-functional input,
+#qcv-functional select,
+#qcv-functional textarea,
+#qcv-functional .qtoolbar input,
+#qcv-functional .qtoolbar select,
+#qcv-functional .qpanel,
+#qcv-functional .qcard,
+#qcv-functional .qstat,
+#qcv-functional .qcat,
+#qcv-functional .qrow,
+#qcv-functional .qdetailhero,
+#qcv-functional .qgallery button,
+#qcv-functional .qmodalbox,
+#qcv-functional .qnotice,
+#qcv-functional .qempty,
+.searchbox,
+.toolsection,
+.converter,
+.profile-card,
+.profile-stats div,
+.page-links,
+.catalogue-note,
+.product,
+.empty,
+.seller-intro,
+.seller-card,
+.qcv-feature,
+.qcv-listcard,
+.qcv-toolbar input,
+.qcv-toolbar select,
+.modalbox {
+  background: #fff !important;
+  color: var(--qcv-ink) !important;
+  border-color: var(--qcv-line) !important;
+  box-shadow: none !important;
+}
+
+#qcv-functional .qphoto,
+#qcv-functional .qphoto .qemoji,
+#qcv-functional .qdetailhero,
+#qcv-functional .qgallery button,
+.productimg,
+.productimg .emoji,
+.detailimg,
+.catcircle {
+  background: #fff !important;
+  color: var(--qcv-ink) !important;
+}
+
+#qcv-functional .qphoto .qemoji,
+.productimg .emoji,
+.catcircle {
+  filter: grayscale(1);
+}
+
+#qcv-functional p,
+#qcv-functional .qmuted,
+#qcv-functional .qmeta,
+#qcv-functional .qrow small,
+#qcv-functional .qstat span,
+#qcv-functional .qfooter,
+#qcv-functional label,
+#qcv-functional .qnotice,
+#qcv-functional .qempty,
+.page-subtitle,
+.profile-card span,
+.profile-stats span,
+.profile-note,
+.toolsection p,
+.converter p,
+.searchhint,
+.countline,
+.catalogue-note,
+.seller-intro p,
+.seller-kpi span,
+.seller-info span,
+.seller-info small,
+.qcv-sub,
+.qcv-note,
+.qcv-navlabel {
+  color: var(--qcv-muted) !important;
+}
+
+#qcv-functional .qeyebrow,
+#qcv-functional .qcardbody .qcat,
+.page-kicker,
+.kicker {
+  color: var(--qcv-muted) !important;
+}
+
+#qcv-functional .qbtn,
+#qcv-functional .qbtn.primary,
+#qcv-functional .qbtn.ghost,
+#qcv-functional .qnav button,
+#qcv-functional .qnav button.active,
+#qcv-functional .qcat,
+#qcv-functional .qrow .qavatar,
+#qcv-functional .qchips span,
+#qcv-functional .qbadge,
+#qcv-functional .qheart,
+#qcv-functional .qtoast,
+.pinkbtn,
+.urlrow button,
+.claim,
+.camera,
+.filter,
+.filter.active,
+.sortselect,
+.category,
+.category.active,
+.catcircle,
+.qcbadge,
+.heart,
+.platform,
+.product-tag,
+.product-tag.trending,
+.seller-rank,
+.seller-mark,
+.page-links button > span,
+.profile-avatar,
+.upload label,
+.textbtn,
+.source-link,
+.status,
+.close,
+.detail a,
+.detail button,
+.toast {
+  background: #fff !important;
+  color: var(--qcv-ink) !important;
+  border-color: var(--qcv-line) !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+/* Solid black primary actions; secondary controls remain white with a rule. */
+#qcv-functional .qbtn.primary,
+#qcv-functional [type="submit"],
+#qcv-functional .qmodal .qbtn.primary,
+.pinkbtn,
+.urlrow button,
+.claim,
+.detail a,
+.detail button,
+.pagehead > button,
+.qcv-pagehead > button {
+  background: var(--qcv-black) !important;
+  color: #fff !important;
+  border: 1px solid var(--qcv-black) !important;
+}
+
+#qcv-functional .qbtn,
+#qcv-functional .qbtn.ghost,
+#qcv-functional .qnav button,
+#qcv-functional .qnav button.active,
+#qcv-functional .qmobile button,
+.qcv-sidebtn,
+.qcv-mobilebar button,
+.qcv-subnav button,
+.filter,
+.filter.active,
+.textbtn,
+.iconbtn,
+.camera,
+.heart,
+.close {
+  border-color: var(--qcv-line) !important;
+  color: var(--qcv-ink) !important;
+}
+
+#qcv-functional .qnav button.active,
+#qcv-functional .qmobile button.active,
+.qcv-sidebtn.active,
+.qcv-sidebtn:hover,
+.qcv-subnav button.active,
+.filter.active,
+.category.active,
+.navitem.active {
+  background: #fff !important;
+  color: var(--qcv-ink) !important;
+  border-color: var(--qcv-ink) !important;
+}
+
+#qcv-functional .qbadge,
+#qcv-functional .qchips span,
+.qcbadge,
+.product-tag,
+.product-tag.trending,
+.qcv-chip,
+.seller-mark {
+  background: #fff !important;
+  color: #333 !important;
+  border-color: var(--qcv-line) !important;
+}
+
+.qcv-sidebar {
+  background: #fff !important;
+  border-color: var(--qcv-line) !important;
+}
+
+.qcv-sidebtn {
+  background: transparent !important;
+}
+
+.qcv-sidebtn:hover,
+.qcv-sidebtn.active {
+  background: #fff !important;
+  border-left: 2px solid #111 !important;
+}
+
+.qcv-cat,
+.qcv-subnav button,
+.qcv-listcard button,
+.qcv-toolbar input,
+.qcv-toolbar select {
+  background: #fff !important;
+  color: var(--qcv-ink) !important;
+  border-color: var(--qcv-line) !important;
+}
+
+.qcv-cat:hover,
+.qcv-listcard button:hover,
+.qcv-subnav button:hover,
+.qcv-subnav button.active {
+  background: #f1f1f1 !important;
+  border-color: var(--qcv-line-strong) !important;
+  color: var(--qcv-ink) !important;
+}
+
+.qcv-mobilebar,
+#qcv-functional .qmobile,
+.bottomnav {
+  background: #fff !important;
+  border-color: var(--qcv-line) !important;
+  box-shadow: 0 3px 16px rgb(0 0 0 / 8%) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.navitem,
+.qcv-mobilebar button,
+#qcv-functional .qmobile button,
+.iconbtn,
+.textbtn,
+.source-link,
+.seller-info b {
+  color: var(--qcv-ink) !important;
+}
+
+.avatar,
+.profile-avatar {
+  background: #e8e8e8 !important;
+  color: var(--qcv-ink) !important;
+}
+
+.modal,
+#qcv-functional .qmodal {
+  background: rgb(0 0 0 / 52%) !important;
+}
+
+.modalbox,
+#qcv-functional .qmodalbox {
+  background: #fff !important;
+  border-color: var(--qcv-line) !important;
+  color: var(--qcv-ink) !important;
+}
+
+.toast,
+#qcv-functional .qtoast {
+  background: #111 !important;
+  color: #fff !important;
+  border: 1px solid #111 !important;
+}
+
+.upload {
+  background: #fff !important;
+  color: var(--qcv-muted) !important;
+  border-color: var(--qcv-line-strong) !important;
+}
+
+/* Legacy screens retain their geometry while losing the former dark palette. */
+.app {
+  box-shadow: none !important;
+}
+
+.hero,
+.promo,
+.section,
+.toolsection,
+.converter,
+.profile-page,
+.following {
+  color: var(--qcv-ink) !important;
+}
+
+.promo,
+.promo:after {
+  background: #fff !important;
+  color: var(--qcv-ink) !important;
+}
+
+.promo .small,
+.promo p,
+.promo h2,
+.promo-art {
+  color: var(--qcv-ink) !important;
+  filter: grayscale(1);
+  text-shadow: none !important;
+}
+
+.searchbox input,
+.urlrow input,
+.qcv-toolbar input,
+.qcv-toolbar select,
+.sortselect {
+  background: #fff !important;
+  color: var(--qcv-ink) !important;
+  border-color: var(--qcv-line) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #777 !important;
+  opacity: 1;
+}
+
+.sectionhead h2,
+.hero h1,
+.hero h1 em,
+.page-title,
+.sectionhead,
+.pinfo h3,
+.price,
+.detail h2,
+.toolsection h2,
+.converter h2,
+.qcv-title,
+.qcv-feature h3,
+.qcv-listcard h3 {
+  color: var(--qcv-ink) !important;
+}
+
+.product,
+.seller-intro,
+.seller-card,
+.profile-card,
+.profile-stats div,
+.page-links,
+.toolsection,
+.converter,
+.catalogue-note,
+.qcv-feature,
+.qcv-listcard,
+.qcv-row {
+  background-color: #fff !important;
+  border-color: var(--qcv-line) !important;
+}
+
+.empty,
+.qempty {
+  background: #fff !important;
+  color: var(--qcv-muted) !important;
+  border-color: var(--qcv-line-strong) !important;
+}
+
+.qcv-chip,
+.product-tag,
+.product-tag.trending,
+.platform,
+.seller-rank,
+.seller-mark,
+.profile-stats b,
+.seller-kpi b {
+  color: var(--qcv-ink) !important;
+  background: #f3f3f3 !important;
+  border-color: var(--qcv-line) !important;
+}
+
+.qcv-products .grid,
+.qcv-list {
+  color: var(--qcv-ink);
+}
+
+/* Monochrome hover and accessible keyboard focus states */
+#qcv-functional button,
+#qcv-functional a,
+#qcv-functional select,
+#qcv-functional input,
+#qcv-functional textarea,
+.app button,
+.app a,
+.app select,
+.app input,
+.app textarea,
+.qcv-sidebar button,
+.qcv-mobilebar button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+#qcv-functional button:hover,
+#qcv-functional a:hover,
+.app button:hover,
+.app a:hover,
+.qcv-sidebar button:hover,
+.qcv-mobilebar button:hover {
+  color: var(--qcv-ink) !important;
+}
+
+#qcv-functional button:not(.qbtn.primary):hover,
+#qcv-functional .qcard:hover,
+#qcv-functional .qrow:hover,
+.app button:not(.pinkbtn):not(.claim):not(.urlrow button):hover,
+.product:hover,
+.qcv-listcard:hover {
+  background-color: #f4f4f4 !important;
+}
+
+#qcv-functional :focus-visible,
+.app :focus-visible,
+.qcv-sidebar :focus-visible,
+.qcv-mobilebar :focus-visible {
+  outline: 2px solid #111 !important;
+  outline-offset: 3px !important;
+  box-shadow: none !important;
+}
+
+#qcv-functional input:focus,
+#qcv-functional select:focus,
+#qcv-functional textarea:focus,
+.app input:focus,
+.app select:focus,
+.app textarea:focus {
+  border-color: #777 !important;
+}
+
+#qcv-functional button:disabled,
+#qcv-functional input:disabled,
+.app button:disabled,
+.app input:disabled {
+  color: #777 !important;
+  background: #eee !important;
+  border-color: #d8d8d8 !important;
+  cursor: not-allowed !important;
+  opacity: 1 !important;
+}
+
+/* Loading, empty and error feedback share the same neutral visual language. */
+#qcv-functional [aria-busy="true"],
+.app [aria-busy="true"] {
+  color: var(--qcv-muted) !important;
+}
+
+#qcv-functional [role="status"],
+#qcv-functional [role="alert"],
+.app [role="status"],
+.app [role="alert"],
+.status,
+.qcv-note {
+  color: var(--qcv-muted) !important;
+}
+
+#qcv-functional [role="alert"],
+.app [role="alert"] {
+  border-color: var(--qcv-line-strong) !important;
+  background: #f5f5f5 !important;
+}
+
+/* Narrow screens: preserve the existing structure and keep controls usable. */
+@media (max-width: 520px) {
+  #qcv-functional .qwrap {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  #qcv-functional .qtop {
+    padding-left: 15px !important;
+    padding-right: 15px !important;
+  }
+
+  #qcv-functional .qtoolbar {
+    align-items: stretch;
+  }
+
+  #qcv-functional .qtoolbar input,
+  #qcv-functional .qtoolbar select,
+  .qcv-toolbar input,
+  .qcv-toolbar select {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #qcv-functional .qmobile,
+  .qcv-mobilebar,
+  .bottomnav {
+    width: min(480px, calc(100% - 20px)) !important;
+  }
+
+  .qcv-page {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  .qcv-pagehead {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Settings and shipping calculator controls */
+#qcv-functional .qcv-settings-grid,
+#qcv-functional .qcv-shipping-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 12px 0;
+}
+
+#qcv-functional .qcv-field {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+  color: #333 !important;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#qcv-functional .qcv-field input,
+#qcv-functional .qcv-field select {
+  width: 100%;
+  min-height: 46px;
+  background: #fff !important;
+  color: #111 !important;
+  border: 1px solid #999 !important;
+  border-radius: 10px;
+  padding: 11px 12px;
+  font-size: 16px;
+}
+
+#qcv-functional .qcv-shipping-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+  margin: 14px 0;
+}
+
+#qcv-functional .qcv-shipping-actions > .qbtn {
+  min-height: 46px;
+}
+
+#qcv-functional .qcv-quote-select {
+  flex: 1 1 260px;
+}
+
+#qcv-functional .qcv-rate-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+#qcv-functional .qcv-rate-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #d8d8d8;
+  color: #111;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+#qcv-functional .qcv-rate-row small,
+#qcv-functional .qcv-breakdown-row small {
+  display: block;
+  margin-top: 4px;
+  color: #666;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+#qcv-functional .qcv-breakdown {
+  display: grid;
+  gap: 0;
+  margin: 12px 0;
+  border-top: 1px solid #d8d8d8;
+}
+
+#qcv-functional .qcv-breakdown-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid #d8d8d8;
+  color: #111;
+  font-size: 13px;
+}
+
+#qcv-functional .qcv-breakdown-row > small {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+
+#qcv-functional .qcv-breakdown-row > b,
+#qcv-functional .qcv-total-row > b {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+#qcv-functional .qcv-total-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  color: #111;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+#qcv-functional .qcv-per-item {
+  border-top: 1px solid #d8d8d8;
+  font-size: 14px;
+}
+
+#qcv-functional .qcv-unavailable {
+  color: #444;
+  font-weight: 600;
+}
+
+#qcv-functional .qcv-estimate-disclaimer {
+  padding-top: 10px;
+  border-top: 1px solid #d8d8d8;
+}
+
+#qcv-functional .qcv-quote-editor summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: #111;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#qcv-functional .qcv-field :focus-visible,
+#qcv-functional .qcv-quote-editor summary:focus-visible {
+  outline: 2px solid #111 !important;
+  outline-offset: 3px !important;
+}
+
+#qcv-functional .qcat span,
+#qcv-functional .qemoji,
+#qcv-functional .qmobile b {
+  filter: grayscale(1);
+}
+
+#qcv-functional [data-action="shipping-from-product"] {
+  min-height: 46px;
+}
+
+@media (max-width: 700px) {
+  #qcv-functional .qcv-settings-grid,
+  #qcv-functional .qcv-shipping-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #qcv-functional .qcv-shipping-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  #qcv-functional .qcv-shipping-actions > .qbtn {
+    width: 100%;
+  }
+
+  #qcv-functional .qcv-rate-row {
+    align-items: flex-start;
+  }
+}
