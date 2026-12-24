@@ -43,9 +43,11 @@ The separate Express API and PostgreSQL/Drizzle workspace are still not migrated
 
 See [QUALITLY-CONNECTION.md](./QUALITLY-CONNECTION.md) for the exact setup and provider limits.
 
-## Important: API backend is a separate migration
+## Important: the general API backend is still a separate migration
 
-The frontend can be hosted as a static site now. The existing Express API and PostgreSQL/Drizzle workspace are **not** automatically hosted by Pages. Qualit.ly live search and any server-only integrations will remain unavailable until the API is ported to Cloudflare Workers (or another Node host) and a database is provisioned. Do not put `QUALITLY_API_KEY` in frontend variables or commit it to GitHub. Add it only as a server-side secret after the Worker exists.
+The frontend is hosted as a static site. The existing Express API and PostgreSQL/Drizzle workspace are **not** automatically hosted by Pages. The standalone Qualit.ly search endpoint is now handled by the Pages Function described above, but this does not migrate the rest of the API or create a database.
+
+Authentication, cross-device catalogue sync, push notifications and other database-backed services remain unavailable until the wider API and data model are ported and tested on Cloudflare Workers/D1 (or another suitable host). Never put `QUALITLY_API_KEY` in frontend variables or commit it to GitHub; add it only as a server-side Pages secret.
 
 ## Local / Codespaces development
 
