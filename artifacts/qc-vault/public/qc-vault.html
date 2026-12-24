@@ -809,7 +809,7 @@ window.dispatchEvent(new Event('qcv-recommendations-ready'));
   `;
   document.head.appendChild(style);
 
-  const products = window.qcvProducts || (() => { try { return (0,eval)('products'); } catch (_) { return []; } })();
+  const products = window.qcvProducts || (() => { try { return eval('products'); } catch (_) { return []; } })();
   if (!Array.isArray(products) || !products.length) return;
   const real = products.filter(p => !p.demo);
   const makeCard = p => {
