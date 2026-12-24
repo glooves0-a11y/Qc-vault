@@ -27,6 +27,22 @@ Target running cost: **£0/month initially**, subject to Cloudflare/GitHub curre
    - Root directory: `/` (repository root)
 4. Deploy. Cloudflare will provide a `*.pages.dev` address. Test it on iPhone Safari before connecting a custom domain.
 
+## Qualit.ly live search on Pages
+
+A server-side Cloudflare Pages Function now handles the existing live QC search route:
+
+- Source file: `functions/api/qc/qualitly/search.js`
+- Public endpoint: `/api/qc/qualitly/search`
+- Required runtime secret: `QUALITLY_API_KEY`
+
+The `functions` directory is at the repository root, which is the Pages project root for this deployment. Do not move it into `artifacts/qc-vault/public` or the generated `dist` directory. Pages discovers the function from the project source and deploys it alongside the static build.
+
+To enable it, add `QUALITLY_API_KEY` under the Pages project's **Settings → Variables and Secrets** for Production, then trigger a new deployment. Add it to Preview only if preview builds should call the live provider. The secret is read through the function's server-side environment and never bundled into the frontend. Until configured, the endpoint returns a safe not-configured response and the UI links to Qualit.ly's public catalogue.
+
+The separate Express API and PostgreSQL/Drizzle workspace are still not migrated to Workers/D1. This Pages Function only provides the standalone, read-only Qualit.ly search endpoint; it does not provide authentication, cross-device storage, push notifications or a general API/database replacement.
+
+See [QUALITLY-CONNECTION.md](./QUALITLY-CONNECTION.md) for the exact setup and provider limits.
+
 ## Important: API backend is a separate migration
 
 The frontend can be hosted as a static site now. The existing Express API and PostgreSQL/Drizzle workspace are **not** automatically hosted by Pages. Qualit.ly live search and any server-only integrations will remain unavailable until the API is ported to Cloudflare Workers (or another Node host) and a database is provisioned. Do not put `QUALITLY_API_KEY` in frontend variables or commit it to GitHub. Add it only as a server-side secret after the Worker exists.
