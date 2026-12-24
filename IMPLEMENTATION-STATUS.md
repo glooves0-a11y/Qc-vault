@@ -38,3 +38,32 @@ Updated the actual `public/qc-vault.html` application used by the React iframe e
 - Kept the existing data model and localStorage keys intact; no user data schema was changed.
 
 Still pending API credentials: Qualit.ly live catalogue search requires `QUALITLY_API_KEY` as a server-side secret. No new genuine product listings or QC photos are claimed in this pass.
+
+## Update — 24 December 2026
+
+### Functional and data-safety improvements
+
+- Normalised route handling so `/qc-vault.html` and static-host deep links resolve to a visible page; invalid routes fall back to Home before visibility is changed.
+- Added page-level rendering recovery messages instead of failing silently.
+- Restored the For You feed to use the recommendation engine when loaded, deriving category, brand and style preferences from locally saved products. Recommendations remain separate from authenticity or quality claims.
+- Normalised saved-product and watchlist IDs so imports containing numeric IDs can still match string-based browser storage.
+- Separated locally attached QC image URLs from external source-reported QC reference counts.
+- Added all QC image types to the add-image form, dynamic gallery size options, and a confirmed action to remove a local image reference without deleting the hosted image.
+- CSV exports now include product metadata and actual QC image URLs. CSV imports recognise exported IDs and matching source URLs to skip repeat imports.
+- Added merge-based JSON backup restore. Imported data can be merged without replacing existing product IDs, saved items, galleries, collections or outfits.
+- Removing imported products now also cleans dependent local saved items, watchlists, QC images, collection memberships and outfit references.
+
+### Cloudflare live QC search
+
+- Added a Cloudflare Pages Function at `functions/api/qc/qualitly/search.js`, mapping to `/api/qc/qualitly/search`.
+- The function reads `QUALITLY_API_KEY` only from the server-side Pages environment; it does not expose the key to the browser.
+- Added request validation, provider error handling, preview-image host validation, short-lived caching and best-effort request throttling.
+- Updated setup documentation. Live search remains in safe “not configured” mode until the administrator adds `QUALITLY_API_KEY` as a Cloudflare Pages secret and the new deployment is active.
+
+### Verification boundaries
+
+- A read-only desktop browser session on 24 December 2026 passed the homepage, all 14 tested navigation targets, search, product-to-QC-gallery navigation and refresh/deep-link behaviour. This session happened **before** the latest CSV, gallery-management and Pages Function changes.
+- The latest static app's four classic inline scripts pass JavaScript syntax parsing; the ES module script was not executed by that classic-script check.
+- The Pages Function was parsed and its short-query, invalid-storefront and missing-secret responses were exercised with mocked request/response objects. The live provider call, Cloudflare deployment and secret-backed response have not yet been tested.
+- No full workspace build or automated package test run is claimed for this update. No dedicated iPhone viewport test has been completed.
+- The catalogue's genuine product/QC data has not been bulk-enriched or replaced with invented images. Source-reported QC counts remain distinct from actual image URLs stored locally.
