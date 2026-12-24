@@ -337,7 +337,7 @@ function render(){let q=norm($('#search').value),terms=q.split(/\s+/).filter(Boo
 function openModal(html){$('#modalContent').innerHTML=html;$('#modal').classList.add('open')}function closeModal(){$('#modal').classList.remove('open')}
 function detail(id){
   let p=products.find(x=>x.id===id); if(!p)return;
-  const safeUrl=u=>typeof u==='string'&&/^https?:\\/\\//i.test(u);
+  const safeUrl=u=>typeof u==='string'&&/^https?:\/\//i.test(u);
   const sourceLink=safeUrl(p.sellerUrl)?p.sellerUrl:(safeUrl(p.sourceUrl)?p.sourceUrl:'');
   const qcLink=safeUrl(p.qcSourceUrl)?p.qcSourceUrl:'';
   const sellerLabel=p.sellerName?String(p.sellerName):'Seller not recorded';
