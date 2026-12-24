@@ -67,3 +67,15 @@ Still pending API credentials: Qualit.ly live catalogue search requires `QUALITL
 - The Pages Function was parsed and its short-query, invalid-storefront and missing-secret responses were exercised with mocked request/response objects. The live provider call, Cloudflare deployment and secret-backed response have not yet been tested.
 - No full workspace build or automated package test run is claimed for this update. No dedicated iPhone viewport test has been completed.
 - The catalogue's genuine product/QC data has not been bulk-enriched or replaced with invented images. Source-reported QC counts remain distinct from actual image URLs stored locally.
+
+## Final deployment check — 24 December 2026
+
+- The latest deployed site was checked in a second read-only desktop browser session after the CSV, backup-restore, QC-gallery and Pages Function changes.
+- Homepage rendering passed.
+- Import page exposed CSV import/export, JSON export, merge-based JSON restore, and public Google Sheets import controls.
+- QC gallery displayed all expected image-type filters. Remove-reference controls were correctly absent when the tested galleries contained zero local image URLs.
+- Settings data-management controls rendered.
+- The live Qualit.ly search returned the expected `configured: false` response and linked to the provider's public catalogue.
+- No user data was changed during browser QA.
+- The Pages Function's successful-response mapping was also exercised with a mocked provider response: only HTTPS preview URLs from `cdn.qualit.ly` were retained, and the API key was not included in the returned payload.
+- A real provider-key request has not been tested because no `QUALITLY_API_KEY` secret has been configured. Dedicated iPhone-width testing and a full pnpm workspace build remain outstanding.
