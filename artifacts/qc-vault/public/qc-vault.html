@@ -333,18 +333,9 @@ try{saved=JSON.parse(localStorage.getItem('qcv-saved')||'[]');const imported=JSO
 const $=s=>document.querySelector(s),money=(n,currency='')=>{const value=Number(n);if(!Number.isFinite(value))return 'Price unavailable';if(!currency)return `Currency unknown · ${value.toFixed(2)}`;try{return new Intl.NumberFormat(undefined,{style:'currency',currency}).format(value)}catch{return `${currency} ${value.toFixed(2)}`}},norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(window.qcvToastTimer);window.qcvToastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2200)}
 function persist(){try{localStorage.setItem('qcv-saved',JSON.stringify(saved))}catch(e){}}
-function render(){let q=norm($('#search').value),terms=q.split(/\s+/).filter(Boolean),sort=$('#sort').value;if(category==='Sellers'&&!savedView){$('#gridTitle').textContent='Seller & QC insights';$('#resultCount').textContent='Public directory activity snapshot';$('#catalogueNote').innerHTML='This section summarises public QC-directory activity only. It does not rank seller trustworthiness or endorse any seller. Product-level seller identities and purchase links are not included.';$('#products').innerHTML=`<div class="seller-intro"><div class="seller-kpi"><b>19,730</b><span>find records reported in a public directory snapshot</span></div><p>QualityRepsFinder reported 19,730 finds, 4,556 rows in its public spreadsheet extract, 2,901 with QC photos and 6,437 QC galleries (snapshot dated 30 Nov 2026). These are directory-level figures, not independently audited totals.</p><a href="https://www.qualityrepsfinder.com/kakobuy-spreadsheet.html" target="_blank" rel="noopener">Open public directory source ↗</a></div><div class="seller-intro"><div class="seller-kpi"><b>QC photo counts</b><span>activity indicator only</span></div><p>QC volume can indicate how much photo history a directory has collected. It does not prove quality, authenticity, current stock, seller reliability or customer service. Check the actual item, date, batch and return terms independently.</p><a href="https://www.imgqc.com/shops" target="_blank" rel="noopener">Open ImgQC public shop directory ↗</a></div><div class="seller-intro"><div class="seller-kpi"><b>How QC Vault treats listings</b></div><p>Listings are not excluded just because they have no QC photos or are unverified. Each record should display its evidence status clearly: QC photos available, no QC photos yet, or unverified. Popularity and QC volume are not quality ratings.</p></div>`;$('#savedCount').textContent=saved.length;$('#searchStatus').textContent='Public QC directory overview';return;}$('#catalogueNote').textContent=`${products.length} catalogue records on this device. Listings with no QC photos remain visible; evidence status is shown on each card. Imported records are stored locally in this browser.`;let list=products.filter(p=>{let hay=norm([p.name,p.cat,p.platform,p.desc,p.keywords||'',p.sellerUrl||''].join(' '));let catok=category==='All'||(category==='New'?(p.tags||[]).includes('new'):category==='Trending'?(p.tags||[]).includes('trending'):category==='Sellers'?true:category==='Clothing'?['Hoodies','Jackets','T-shirts','T-Shirts','Jeans','Clothing','Pants','Shorts','Sweatpants','Jersey','Shirts','Knitwear'].includes(p.cat):category==='Shoes'?['Shoes','Sneakers','Sandals'].includes(p.cat):category==='Pants'?['Pants','Shorts','Jeans','Sweatpants'].includes(p.cat):category==='More'?['Caps','Socks','Glasses','Cardholders','Wallets','Watches','Perfume','Knitwear','Jersey','Shirts','Sandals','Underwear'].includes(p.cat):(({tops:['t-shirts','t-shirts','hoodies','shirts','jersey','knitwear'],bottoms:['pants','shorts','jeans','sweatpants'],outerwear:['jackets','coats','outerwear'],shoes:['shoes','sneakers','sandals'],bags:['bags','backpacks'],jewelry:['jewelry','jewellery'],accessories:['accessories','watches','caps','socks','glasses','wallets','cardholders'],tech:['tech','electronics'],all:['all']}[category.toLowerCase()]||[category.toLowerCase()]).includes(p.cat.toLowerCase()));return catok&&(platform==='all'||p.platform===platform)&&terms.every(t=>hay.includes(t))&&((window.qcvEvidenceFilter||'all')==='all'||((window.qcvEvidenceFilter==='yes'&&Number(p.qc)>0)||(window.qcvEvidenceFilter==='no'&&Number(p.qc)===0)))&&(!savedView||saved.includes(p.id))});if(sort==='low')list.sort((a,b)=>a.price-b.price);if(sort==='high')list.sort((a,b)=>b.price-a.price);if(sort==='popular')list.sort((a,b)=>b.pop-a.pop);if(sort==='new')list.sort((a,b)=>b.id-a.id);$('#resultCount').textContent=`${list.length} ${savedView?'saved ':''}${list.length===1?'product':'products'}`;$('#products').innerHTML=list.map(p=>`<article class="product" data-id="${p.id}"><div class="productimg">${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">`:''}<span class="emoji" style="display:${p.img?'none':'grid'}">${p.symbol||'🛍️'}</span><span class="qcbadge">${p.qc?'QC PHOTOS · '+p.qc:(p.verification==='unverified'?'UNVERIFIED':'NO QC PHOTOS YET')}</span><div class="product-tags">${(p.tags||[]).map(t=>`<span class="product-tag ${t}">${t}</span>`).join('')}</div><button class="heart" data-save="${p.id}" aria-label="Save product">${saved.includes(p.id)?'♥':'♡'}</button></div><div class="pinfo"><div class="pcat">${p.cat}</div><h3>${p.name}</h3><div class="pfoot"><span class="price">${money(p.price,p.sourceCurrency)} <small>approx.</small></span><span class="platform">${p.platform}</span></div></div></article>`).join('')||'<div class="empty">No matching products found.<br>Try another keyword or clear your filters.</div>';$('#savedCount').textContent=saved.length;$('#searchStatus').textContent=q?`Showing matches for “${$('#search').value.trim()}”`:'Search products, categories, keywords or seller platforms'}
+function render(){let q=norm($('#search').value),terms=q.split(/\s+/).filter(Boolean),sort=$('#sort').value;if(category==='Sellers'&&!savedView){$('#gridTitle').textContent='Seller & QC insights';$('#resultCount').textContent='Public directory activity snapshot';$('#catalogueNote').innerHTML='This section summarises public QC-directory activity only. It does not rank seller trustworthiness or endorse any seller. Product-level seller identities and purchase links are not included.';$('#products').innerHTML=`<div class="seller-intro"><div class="seller-kpi"><b>19,730</b><span>find records reported in a public directory snapshot</span></div><p>QualityRepsFinder reported 19,730 finds, 4,556 rows in its public spreadsheet extract, 2,901 with QC photos and 6,437 QC galleries (snapshot dated 30 Nov 2026). These are directory-level figures, not independently audited totals.</p><a href="https://www.qualityrepsfinder.com/kakobuy-spreadsheet.html" target="_blank" rel="noopener">Open public directory source ↗</a></div><div class="seller-intro"><div class="seller-kpi"><b>QC photo counts</b><span>activity indicator only</span></div><p>QC volume can indicate how much photo history a directory has collected. It does not prove quality, authenticity, current stock, seller reliability or customer service. Check the actual item, date, batch and return terms independently.</p><a href="https://www.imgqc.com/shops" target="_blank" rel="noopener">Open ImgQC public shop directory ↗</a></div><div class="seller-intro"><div class="seller-kpi"><b>How QC Vault treats listings</b></div><p>Listings are not excluded just because they have no QC photos or are unverified. Each record should display its evidence status clearly: QC photos available, no QC photos yet, or unverified. Popularity and QC volume are not quality ratings.</p></div>`;$('#savedCount').textContent=saved.length;$('#searchStatus').textContent='Public QC directory overview';return;}$('#catalogueNote').textContent=`${products.length} catalogue records on this device. Listings with no QC photos remain visible; evidence status is shown on each card. Imported records are stored locally in this browser.`;let list=products.filter(p=>{let hay=norm([p.name,p.cat,p.platform,p.desc,p.keywords||'',p.sellerUrl||''].join(' '));let catok=category==='All'||(category==='New'?(p.tags||[]).includes('new'):category==='Trending'?(p.tags||[]).includes('trending'):category==='Sellers'?true:category==='Clothing'?['Hoodies','Jackets','T-shirts','T-Shirts','Jeans','Clothing','Pants','Shorts','Sweatpants','Jersey','Shirts','Knitwear'].includes(p.cat):category==='Shoes'?['Shoes','Sneakers','Sandals'].includes(p.cat):category==='Pants'?['Pants','Shorts','Jeans','Sweatpants'].includes(p.cat):category==='More'?['Caps','Socks','Glasses','Cardholders','Wallets','Watches','Perfume','Knitwear','Jersey','Shirts','Sandals','Underwear'].includes(p.cat):p.cat.toLowerCase()===category.toLowerCase());return catok&&(platform==='all'||p.platform===platform)&&terms.every(t=>hay.includes(t))&&(!savedView||saved.includes(p.id))});if(sort==='low')list.sort((a,b)=>a.price-b.price);if(sort==='high')list.sort((a,b)=>b.price-a.price);if(sort==='popular')list.sort((a,b)=>b.pop-a.pop);if(sort==='new')list.sort((a,b)=>b.id-a.id);$('#resultCount').textContent=`${list.length} ${savedView?'saved ':''}${list.length===1?'product':'products'}`;$('#products').innerHTML=list.map(p=>`<article class="product" data-id="${p.id}"><div class="productimg">${p.img?`<img src="${p.img}" alt="${p.name}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">`:''}<span class="emoji" style="display:${p.img?'none':'grid'}">${p.symbol||'🛍️'}</span><span class="qcbadge">${p.qc?'QC PHOTOS · '+p.qc:(p.verification==='unverified'?'UNVERIFIED':'NO QC PHOTOS YET')}</span><div class="product-tags">${(p.tags||[]).map(t=>`<span class="product-tag ${t}">${t}</span>`).join('')}</div><button class="heart" data-save="${p.id}" aria-label="Save product">${saved.includes(p.id)?'♥':'♡'}</button></div><div class="pinfo"><div class="pcat">${p.cat}</div><h3>${p.name}</h3><div class="pfoot"><span class="price">${money(p.price,p.sourceCurrency)} <small>approx.</small></span><span class="platform">${p.platform}</span></div></div></article>`).join('')||'<div class="empty">No matching products found.<br>Try another keyword or clear your filters.</div>';$('#savedCount').textContent=saved.length;$('#searchStatus').textContent=q?`Showing matches for “${$('#search').value.trim()}”`:'Search products, categories, keywords or seller platforms'}
 function openModal(html){$('#modalContent').innerHTML=html;$('#modal').classList.add('open')}function closeModal(){$('#modal').classList.remove('open')}
-function detail(id){
-  let p=products.find(x=>x.id===id); if(!p)return;
-  const safeUrl=u=>typeof u==='string'&&/^https?:\/\//i.test(u);
-  const sourceLink=safeUrl(p.sellerUrl)?p.sellerUrl:(safeUrl(p.sourceUrl)?p.sourceUrl:'');
-  const qcLink=safeUrl(p.qcSourceUrl)?p.qcSourceUrl:'';
-  const sellerLabel=p.sellerName?String(p.sellerName):'Seller not recorded';
-  const evidence=p.qc>0?'QC references are reported by the source index. The count is an index figure, not a verified count of unique photographs. Open the source to inspect the actual gallery.':(p.verification==='unverified'?'This listing has not been independently verified.':'No QC photos are recorded for this listing yet.');
-  const image=p.img?'<div class="qcv-detail-visual"><img src="'+p.img+'" alt="'+String(p.name).replace(/["<>]/g,'')+'" onerror="this.parentElement.innerHTML=\'<span>'+String(p.symbol||'🛍️')+'</span>\'"></div>':'<div class="qcv-detail-visual qcv-no-image"><span>'+String(p.symbol||'🛍️')+'</span><small>No product image supplied in the source record</small></div>';
-  openModal('<div class="detail qcv-detail"><div class="qcv-detail-layout">'+image+'<div class="qcv-detail-copy"><div class="pcat">'+String(p.cat||'Product')+' · '+String(p.platform||'Source not recorded')+'</div><h2>'+String(p.name||'Untitled product')+'</h2><div class="price">'+money(p.price,p.sourceCurrency)+' <small>approx.</small></div><p>'+(p.desc||'No additional description was supplied.')+'</p><div class="qcv-evidence-panel"><b>QC evidence</b><p>'+evidence+'</p><span class="qcv-status">'+(p.qc>0?'QC source listed':(p.verification==='unverified'?'Unverified':'No QC photos recorded'))+'</span></div><dl class="qcv-detail-meta"><div><dt>Seller</dt><dd>'+sellerLabel+'</dd></div><div><dt>Record status</dt><dd>'+String(p.verification||'Not stated')+'</dd></div><div><dt>Source platform</dt><dd>'+String(p.platform||'Not stated')+'</dd></div></dl><div class="qcv-detail-actions"><button onclick="toggleSave('+p.id+')">'+(saved.includes(p.id)?'♥ Remove saved':'♡ Save product')+'</button>'+(sourceLink?'<a href="'+sourceLink+'" target="_blank" rel="noopener noreferrer">Open product/source record ↗</a>':'')+(qcLink&&qcLink!==sourceLink?'<a href="'+qcLink+'" target="_blank" rel="noopener noreferrer">Open QC source ↗</a>':'')+'</div><p class="qcv-disclaimer">QC photos are inspection evidence only. They do not establish authenticity, current stock, seller reliability or product quality. Check the original source, date, batch and item variant.</p></div></div></div>');
-}
+function detail(id){let p=products.find(x=>x.id===id);if(!p)return;let link=p.sellerUrl&&/^https?:\/\//i.test(p.sellerUrl)?`<a href="${p.sellerUrl}" target="_blank" rel="noopener noreferrer">Open seller listing ↗</a>`:`<a href="https://www.google.com/search?q=${encodeURIComponent(p.name+' Taobao Weidian 1688')}" target="_blank" rel="noopener noreferrer">Find seller listing ↗</a>`;openModal(`<div class="detail"><div class="detailimg">${p.img?`<img src="${p.img}" style="width:100%;height:100%;object-fit:cover;border-radius:18px">`:p.symbol}</div><div class="pcat">${p.cat} · ${p.platform}</div><h2>${p.name}</h2><p>${p.desc||'Imported product listing.'}</p><div class="price">${money(p.price,p.sourceCurrency)}</div><p><b>QC evidence:</b> ${p.qc>0?`${p.qc} QC photo references recorded.`:(p.verification==='unverified'?'Unverified listing.':'No QC photos available yet.')} ${p.qc>0?'QC photo count is not a quality guarantee.':'This listing remains visible because missing QC evidence is not a reason to exclude it.'}</p>${p.sourceUrl?`<a class="source-link" href="${p.sourceUrl}" target="_blank" rel="noopener noreferrer">View source spreadsheet page (${p.sourcePage}) ↗</a>`:''}<button onclick="toggleSave(${p.id})">${saved.includes(p.id)?'♥ Remove saved':'♡ Save product'}</button> ${link}</div>`)}
 window.toggleSave=id=>{saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];persist();render();detail(id);toast(saved.includes(id)?'Saved to your list':'Removed from saved')};
 function showSaved(){savedView=true;category='All';platform='all';$('#search').value='';document.querySelectorAll('.category').forEach(x=>x.classList.toggle('active',x.dataset.cat==='All'));document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x.dataset.platform==='all'));$('#gridTitle').textContent='Saved products';render();$('#discover').scrollIntoView({behavior:'smooth'})}
 function jump(id){closeModal();document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'})}
@@ -774,108 +765,6 @@ import { rankRecommendations } from './recommendation-engine.mjs';
 window.QCVRankRecommendations = rankRecommendations;
 window.dispatchEvent(new Event('qcv-recommendations-ready'));
 </script>
-<script id="qcv-discovery-upgrade">
-(() => {
-  'use strict';
-  const $ = (id) => document.getElementById(id);
-  const app = document.querySelector('.app');
-  const home = document.querySelector('[data-qcv-page="home"]');
-  if (!app || !home || $('qcv-discovery-upgrade-style')) return;
-  const style = document.createElement('style');
-  style.id = 'qcv-discovery-upgrade-style';
-  style.textContent = `
-    .qcv-home-shelf{margin:24px 0 30px}
-    .qcv-shelf-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 0 12px}
-    .qcv-shelf-head h2{font:700 19px Poppins,sans-serif;letter-spacing:-.5px;margin:0}
-    .qcv-shelf-head p{font:11px Inter,sans-serif;color:#9997a2;margin:4px 0 0}
-    .qcv-shelf-link{border:0;background:transparent;color:#ff8fc3;font:700 10px Inter;white-space:nowrap}
-    .qcv-shelf-track{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(155px,190px);gap:11px;overflow-x:auto;padding:2px 2px 12px;scroll-snap-type:x mandatory;scrollbar-width:thin}
-    .qcv-shelf-card{min-width:0;background:#1b1b22;border:1px solid #303039;border-radius:16px;overflow:hidden;color:#f7f5f7;text-align:left;scroll-snap-align:start;cursor:pointer}
-    .qcv-shelf-img{height:132px;background:#24242b;display:grid;place-items:center;position:relative;font-size:36px;overflow:hidden}
-    .qcv-shelf-img img{width:100%;height:100%;object-fit:cover}
-    .qcv-shelf-img em{position:absolute;left:8px;bottom:8px;background:#101014dc;color:#ff9bc9;border:1px solid #f34d9b66;border-radius:20px;padding:5px 7px;font:700 8px Inter;font-style:normal}
-    .qcv-shelf-info{padding:10px}
-    .qcv-shelf-info small{color:#ff8fc3;font:700 9px Inter;text-transform:uppercase}
-    .qcv-shelf-info b{display:block;font:600 11px Inter;line-height:1.45;margin:5px 0 8px;min-height:32px}
-    .qcv-shelf-info span{font:700 11px Inter}
-    .qcv-detail-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start}
-    .qcv-detail-visual{min-height:250px;max-height:460px;border-radius:18px;background:#222229;display:grid;place-items:center;overflow:hidden;font-size:64px}
-    .qcv-detail-visual img{width:100%;height:100%;max-height:460px;object-fit:contain}
-    .qcv-detail-visual small{display:block;color:#9997a2;font:11px Inter;text-align:center;padding:0 12px 16px}
-    .qcv-detail-copy h2{line-height:1.2}
-    .qcv-evidence-panel{background:#211c24;border:1px solid #503047;border-radius:14px;padding:13px;margin:16px 0}
-    .qcv-evidence-panel>b{font:700 12px Poppins}
-    .qcv-evidence-panel p,.qcv-disclaimer{font:11px/1.6 Inter;color:#b8b4bf}
-    .qcv-status{display:inline-block;background:#30212c;color:#ff9bc9;border-radius:20px;padding:5px 9px;font:700 9px Inter}
-    .qcv-detail-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
-    .qcv-detail-meta div{background:#1d1d24;border:1px solid #303039;border-radius:11px;padding:10px}
-    .qcv-detail-meta dt{font:9px Inter;color:#9997a2;text-transform:uppercase}
-    .qcv-detail-meta dd{font:600 11px Inter;margin:5px 0 0;overflow-wrap:anywhere}
-    .qcv-detail-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-    .qcv-detail-actions a{font:700 10px Inter;color:#ff9bc9;background:#30212c;border:1px solid #543448;padding:10px 12px;border-radius:10px;text-decoration:none}
-    .qcv-detail-actions button{background:#f34d9b;color:white;border:0;border-radius:10px;padding:10px 13px;font:700 11px Inter}
-    .qcv-disclaimer{font-size:10px;margin-top:14px}
-    .qcv-evidence-filter{background:#222229;border:1px solid #393943;color:#fff;border-radius:10px;padding:10px 12px;font:11px Inter}
-    .qcv-seller-card{display:flex;flex-direction:column;gap:8px}
-    .qcv-seller-card .qcv-seller-count{color:#a5a2ad;font:10px Inter}
-    @media(max-width:700px){.qcv-detail-layout{grid-template-columns:1fr;gap:13px}.qcv-detail-visual{min-height:210px;max-height:310px}.qcv-detail-copy h2{font-size:22px}.qcv-shelf-track{grid-auto-columns:minmax(145px,44vw)}}
-  `;
-  document.head.appendChild(style);
 
-  const products = window.qcvProducts || (() => { try { return eval('products'); } catch (_) { return []; } })();
-  if (!Array.isArray(products) || !products.length) return;
-  const real = products.filter(p => !p.demo);
-  const makeCard = p => {
-    const image = p.img ? '<img src="'+p.img+'" alt="" loading="lazy">' : (p.symbol || '🛍️');
-    const evidence = Number(p.qc)>0 ? 'QC source listed' : 'No QC photos recorded';
-    return '<button class="qcv-shelf-card" type="button" data-qcv-product="'+p.id+'"><div class="qcv-shelf-img">'+image+'<em>'+evidence+'</em></div><div class="qcv-shelf-info"><small>'+String(p.cat||'Product')+'</small><b>'+String(p.name||'Untitled product')+'</b><span>'+((typeof money==='function')?money(p.price,p.sourceCurrency):'Price not listed')+'</span></div></button>';
-  };
-  const addShelf = (id,title,subtitle,list,route) => {
-    const section=document.createElement('section'); section.className='qcv-home-shelf';
-    section.innerHTML='<div class="qcv-shelf-head"><div><h2>'+title+'</h2><p>'+subtitle+'</p></div><button class="qcv-shelf-link" data-qcv-route="'+route+'">View all ↗</button></div><div class="qcv-shelf-track" id="'+id+'">'+list.map(makeCard).join('')+'</div>';
-    home.appendChild(section);
-  };
-  const byPopular=real.slice().sort((a,b)=>(Number(b.pop)||0)-(Number(a.pop)||0)).slice(0,12);
-  const withQc=real.filter(p=>Number(p.qc)>0).sort((a,b)=>(Number(b.pop)||0)-(Number(a.pop)||0)).slice(0,12);
-  const latest=real.slice().sort((a,b)=>(Number(b.id)||0)-(Number(a.id)||0)).slice(0,12);
-  addShelf('qcv-home-trending','Trending products','Popular entries from the indexed catalogue · not a quality ranking',byPopular,'trending');
-  addShelf('qcv-home-qc','Products with QC references','Source-indexed QC availability · open the original record to inspect photos',withQc,'catalogue');
-  addShelf('qcv-home-latest','Recently added','Latest records currently stored in this catalogue',latest,'new');
-
-  const filter = $('qcv-qc');
-  if (filter) {
-    filter.classList.add('qcv-evidence-filter');
-    filter.addEventListener('change', () => {
-      window.qcvEvidenceFilter=filter.value;
-      if (typeof render==='function') render();
-    });
-  }
-  const sellerHost=$('qcv-sellers');
-  if (sellerHost) {
-    const grouped=new Map();
-    real.forEach(p=>{
-      const name=String(p.sellerName||'').trim();
-      if(!name)return;
-      if(!grouped.has(name))grouped.set(name,{name,items:[],url:p.qcSourceUrl||p.sellerUrl||p.sourceUrl||''});
-      grouped.get(name).items.push(p);
-    });
-    const sellers=[...grouped.values()].sort((a,b)=>b.items.length-a.items.length);
-    const renderSellers=()=>{
-      const q=($('qcv-seller-search')?.value||'').toLowerCase().trim();
-      const rows=sellers.filter(s=>s.name.toLowerCase().includes(q));
-      sellerHost.innerHTML=rows.map(s=>'<article class="qcv-listcard qcv-seller-card"><span class="qcv-chip">SOURCE-LISTED SELLER</span><h3>'+s.name+'</h3><span class="qcv-seller-count">'+s.items.length+' catalogue records linked in QC Vault</span><p>Seller association is taken from the imported source record; it is not an endorsement or reliability score.</p>'+(s.url&&/^https?:\/\//i.test(s.url)?'<a href="'+s.url+'" target="_blank" rel="noopener noreferrer">Open source profile ↗</a>':'')+'</article>').join('')||'<p class="qcv-note">No matching seller records.</p>';
-    };
-    renderSellers();
-    $('qcv-seller-search')?.addEventListener('input',renderSellers);
-  }
-  document.addEventListener('click',e=>{
-    const card=e.target.closest('[data-qcv-product]');
-    if(card && typeof detail==='function'){detail(Number(card.dataset.qcvProduct));return;}
-  });
-  // Keep the evidence filter in sync when the page is revisited.
-  const qcvSearch=$('qcv-search');
-  if(qcvSearch && $('search')) qcvSearch.addEventListener('input',()=>{window.qcvEvidenceFilter=filter?.value||'all';});
-})();
-</script>
 
 </body></html>
