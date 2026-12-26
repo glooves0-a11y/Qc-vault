@@ -56,7 +56,101 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline:2px so
 .source-link{display:inline-block;color:#ff8fc2;font-size:10px;margin-top:9px;text-decoration:none}
 
 .seller-intro{grid-column:1/-1;background:#1b1b23;border:1px solid #34313d;border-radius:17px;padding:15px;margin-bottom:3px}.seller-kpi{display:flex;align-items:baseline;gap:9px}.seller-kpi b{font:800 27px var(--font-poppins);color:#ff78b6}.seller-kpi span,.seller-intro p{font-size:10px;color:#aaa7b2;line-height:1.5}.seller-intro a{font-size:11px;color:#ff8fc2;text-decoration:none}.seller-card{grid-column:1/-1;display:flex;align-items:center;gap:12px;background:#1b1b23;border:1px solid #34313d;border-radius:16px;padding:12px;margin-bottom:8px}.seller-rank{width:32px;height:32px;display:grid;place-items:center;border-radius:11px;background:#302334;color:#ff8fc2;font:800 12px var(--font-montserrat)}.seller-info{flex:1;min-width:0}.seller-info h3{font:700 13px var(--font-poppins);margin:0 0 3px}.seller-info span{display:block;font-size:9px;color:#aaa7b2}.seller-info b{display:block;margin-top:6px;font:800 12px var(--font-inter);color:#ff8fc2}.seller-info small{font-size:9px;color:#aaa7b2;font-weight:500}.seller-mark{border:1px solid #8b4d78;color:#ff8fc2;border-radius:9px;padding:6px;font:800 9px var(--font-montserrat)}
-#qcv-live-qc .qresult{border-top:1px solid var(--line);padding:14px 0;margin-top:12px}#qcv-live-qc .qresult-head{display:flex;justify-content:space-between;gap:10px;align-items:center}#qcv-live-qc .qresult-head b{font-size:14px}#qcv-live-qc .qresult p,#qcv-live-qc .qresult small{display:block;color:var(--muted);font-size:11px;margin:7px 0}#qcv-live-qc .qresult-images{display:flex;gap:8px;overflow-x:auto;margin:10px 0}#qcv-live-qc .qresult-images img{width:86px;height:86px;object-fit:cover;border-radius:10px;background:#24242b}#qcv-live-qc .qresult a{color:var(--pink);font-size:12px}</style></head><body><div class="app">
+#qcv-live-qc .qresult{border-top:1px solid var(--line);padding:14px 0;margin-top:12px}#qcv-live-qc .qresult-head{display:flex;justify-content:space-between;gap:10px;align-items:center}#qcv-live-qc .qresult-head b{font-size:14px}#qcv-live-qc .qresult p,#qcv-live-qc .qresult small{display:block;color:var(--muted);font-size:11px;margin:7px 0}#qcv-live-qc .qresult-images{display:flex;gap:8px;overflow-x:auto;margin:10px 0}#qcv-live-qc .qresult-images img{width:86px;height:86px;object-fit:cover;border-radius:10px;background:#24242b}#qcv-live-qc .qresult a{color:var(--pink);font-size:12px}</style><style id="qcv-liquid-glass">
+:root{
+  --glass-surface:rgba(31,29,39,.72);
+  --glass-raised:rgba(42,39,51,.78);
+  --glass-edge:rgba(255,255,255,.12);
+  --glass-shine:rgba(255,255,255,.07);
+}
+html{background:#0b0b10}
+body{
+  background:
+    radial-gradient(ellipse at 50% -12%,rgba(243,77,155,.14),transparent 39rem),
+    radial-gradient(ellipse at 100% 54%,rgba(104,74,130,.11),transparent 32rem),
+    #0b0b10;
+}
+.app{background:transparent}
+.topbar,#qcv-functional .qtop{
+  background:rgba(16,16,20,.72);
+  border-bottom:1px solid rgba(255,255,255,.07);
+  -webkit-backdrop-filter:blur(24px) saturate(155%);
+  backdrop-filter:blur(24px) saturate(155%);
+}
+.searchbox,.toolsection,.converter,.product,.profile-card,.profile-stats div,
+.page-links,.modalbox,#qcv-functional .qpanel,#qcv-functional .qcard,
+#qcv-functional .qstat,#qcv-functional .qrow,#qcv-functional .qmodalbox,
+#qcv-functional .qempty{
+  background:linear-gradient(145deg,rgba(41,39,49,.82),rgba(24,23,30,.77));
+  border:1px solid var(--glass-edge);
+  box-shadow:inset 0 1px 0 var(--glass-shine),0 12px 34px rgba(0,0,0,.18);
+  -webkit-backdrop-filter:blur(18px) saturate(145%);
+  backdrop-filter:blur(18px) saturate(145%);
+}
+.product,.profile-stats div,#qcv-functional .qcard,#qcv-functional .qstat{
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.product:hover,#qcv-functional .qcard:hover{
+  transform:translateY(-2px);
+  border-color:rgba(243,77,155,.33);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 16px 38px rgba(0,0,0,.28);
+}
+.searchbox:focus-within,#qcv-functional .qsearch:focus-within{
+  border-color:rgba(243,77,155,.62);
+  box-shadow:0 0 0 3px rgba(243,77,155,.12),inset 0 1px 0 var(--glass-shine);
+}
+.bottomnav,#qcv-functional .qmobile{
+  background:rgba(29,27,36,.74);
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:0 16px 46px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.1);
+  -webkit-backdrop-filter:blur(28px) saturate(165%);
+  backdrop-filter:blur(28px) saturate(165%);
+}
+.filter,.sortselect,#qcv-functional .qnav button,#qcv-functional .qtoolbar input,
+#qcv-functional .qtoolbar select{
+  background:rgba(255,255,255,.045);
+  border-color:rgba(255,255,255,.12);
+}
+.filter.active,#qcv-functional .qnav button.active{
+  background:linear-gradient(135deg,#f34d9b,#cf3b82);
+  border-color:rgba(255,180,214,.48);
+  box-shadow:0 5px 16px rgba(243,77,155,.24);
+}
+.pinkbtn,.urlrow button,.claim,#qcv-functional .qbtn.primary{
+  background:linear-gradient(135deg,#ff72b2,#dc3e8a);
+  border:1px solid rgba(255,210,231,.35);
+  box-shadow:0 7px 20px rgba(219,59,135,.25),inset 0 1px 0 rgba(255,255,255,.28);
+}
+.promo{
+  border:1px solid rgba(255,214,234,.25);
+  box-shadow:0 16px 36px rgba(198,47,118,.22),inset 0 1px 0 rgba(255,255,255,.24);
+}
+.modalbox,#qcv-functional .qmodalbox{
+  background:rgba(29,28,36,.92);
+  border-color:rgba(255,255,255,.15);
+  box-shadow:0 22px 70px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.qcbadge,#qcv-functional .qbadge{
+  background:rgba(19,18,24,.72);
+  border-color:rgba(255,255,255,.2);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+.iconbtn:hover,.navitem:hover,#qcv-functional .qicon:hover{
+  background:rgba(255,255,255,.07);
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .topbar,#qcv-functional .qtop,.bottomnav,#qcv-functional .qmobile,
+  .searchbox,.toolsection,.converter,.product,.modalbox,
+  #qcv-functional .qpanel,#qcv-functional .qcard,#qcv-functional .qmodalbox{
+    background:#1b1a22;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .product,#qcv-functional .qcard{transition:none}
+  .product:hover,#qcv-functional .qcard:hover{transform:none}
+}
+</style></head><body><div class="app">
 <header class="topbar"><button class="iconbtn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="brand">qc<span>vault</span></div><button class="iconbtn" id="bellBtn" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><i class="notif"></i></button></header>
 <section class="hero"><div class="kicker">Your product discovery space</div><h1>Discover more<br>Pay <em>less.</em></h1><div class="searchbox"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="search" type="search" placeholder="Enter product name..." autocomplete="off"><button class="camera" id="imageBtn" aria-label="Search by image"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3.5"/></svg></button><input id="imageFile" type="file" accept="image/*" hidden></div><div class="searchhint" id="searchStatus">Search products, categories, keywords or seller platforms</div></section>
 <section class="promo"><div class="promo-copy"><div class="small">Welcome offer</div><h2>30% Coupon<br>& $500 Bonus</h2><p>For new users · Example promotion</p><button class="claim" id="claimBtn">Explore deals&nbsp; ↗</button></div><div class="promo-art">🛍️</div></section>
