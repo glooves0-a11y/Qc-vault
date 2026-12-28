@@ -14,10 +14,12 @@ test('formats an amount as the requested currency', () => {
   );
 });
 
-test('converts only with a direct user-provided rate', () => {
+test('converts with manual rates first, then built-in approximate rates', () => {
   assert.equal(qcv.convertAmount(10, 'USD', 'GBP', { 'USD:GBP': 0.8 }), 8);
-  assert.equal(qcv.convertAmount(10, 'USD', 'GBP', {}), null);
+  assert.equal(qcv.convertAmount(10, 'USD', 'GBP', {}), 7.9);
   assert.equal(qcv.convertAmount(10, 'GBP', 'GBP', {}), 10);
+  assert.ok(Math.abs(qcv.convertAmount(79, 'GBP', 'USD', {}) - 100) < 1e-9);
+  assert.equal(qcv.convertAmount(10, 'XXX', 'GBP', {}), null);
 });
 
 test('formats product prices from source amount without changing source data', () => {
@@ -28,48 +30,90 @@ test('formats product prices from source amount without changing source data', (
     fxRates: { 'USD:GBP': 0.8 },
   });
   assert.match(display, /£16\.00/);
-  assert.match(display, /manual FX from/);
+  assert.match(display, /\$20\.00/);
   assert.equal(product.sourceAmount, 20);
   assert.equal(product.sourceCurrency, 'USD');
 });
 
-test('does not imply a source currency when catalogue data omits it', () => {
+test('converts prices immediately with default rates (no GBP unavailable)', () => {
+  const display = qcv.formatProductPrice(
+    { price: 14.91, sourceCurrency: 'USD' },
+    { currency: 'GBP', legacyCurrency: 'USD', fxRates: {}, fxDefaults: {} },
+  );
+  assert.match(display, /£11\.78/);
+  assert.ok(!display.includes('unavailable'));
+  // Older records without a currency use the legacy currency setting.
   assert.match(
-    qcv.formatProductPrice({ price: 25 }, { currency: 'GBP', legacyCurrency: '', fxRates: {} }),
-    /source currency unknown/,
+    qcv.formatProductPrice({ price: 25 }, { currency: 'GBP', legacyCurrency: 'USD', fxRates: {}, fxDefaults: {} }),
+    /£19\.75/,
   );
 });
 
 test('renders currency and delivery settings with a clearly local persistence note', () => {
   const html = qcv.renderSettings();
-  for (const currency of ['GBP', 'USD', 'EUR', 'CNY', 'CAD', 'AUD', 'JPY']) {
+  for (const currency of ['GBP', 'USD', 'EUR', 'CNY', 'CAD', 'AUD', 'JPY', 'CHF', 'SEK', 'PLN', 'NZD', 'HKD', 'SGD', 'KRW']) {
     assert.match(html, new RegExp(`${currency} —`));
   }
   assert.match(html, /Delivery destination country/);
   assert.match(html, /saved in this browser/);
-  assert.match(html, /No live FX feed is connected/);
+  assert.match(html, /approximate rates are used/i);
+  assert.match(html, /Reset rates to defaults/);
 });
 
-test('renders the full shipping calculator and manual quote controls', () => {
+test('renders the simple agent shipping calculator', () => {
   const html = qcv.renderShipping();
-  for (const id of [
-    'ship-country',
-    'ship-currency',
-    'ship-weightKg',
-    'ship-subtotal',
-    'ship-internationalShipping',
-    'ship-domesticShipping',
-    'ship-serviceFee',
-    'ship-insurance',
-    'ship-customs',
-    'ship-quantity',
-    'ship-quote-cost',
-  ]) {
+  for (const id of ['ship-agent-search', 'ship-agentId', 'ship-country', 'ship-weightKg', 'ship-subtotal', 'ship-subtotalCurrency', 'ship-quantity', 'agent-feePct', 'agent-firstKgUsd']) {
     assert.ok(html.includes(`id="${id}"`), `expected ${id} in the shipping calculator`);
   }
-  assert.match(html, /Reset calculation/);
-  assert.match(html, /Save a carrier or agent quote you already received/);
-  assert.match(html, /does not supply carrier quotes, delivery times, tax rates/);
+  assert.match(html, /editable estimates/);
+  assert.match(html, /not live quotes or official pricing/);
+  assert.ok(qcv.AGENTS.length >= 25, `expected 25+ agents, got ${qcv.AGENTS.length}`);
+  for (const name of ['Sugargoo', 'CSSBuy', 'Superbuy', 'Basetao', 'KakoBuy', 'Joyagoo', 'Fishgoo', 'ParcelUp']) {
+    assert.ok(html.includes(name), `agent list missing ${name}`);
+  }
+});
+
+test('agent calculator maths: preset, weight tiers and conversion', () => {
+  const result = qcv.calculateAgentShipping(
+    { agentId: 'basetao', country: 'GB', weightKg: '2', subtotal: '725', subtotalCurrency: 'CNY', quantity: '2', customs: '' },
+    { currency: 'GBP', legacyCurrency: 'USD', fxRates: {}, fxDefaults: {} },
+    {},
+  );
+  assert.equal(result.valid, true);
+  const byKey = Object.fromEntries(result.lines.map((line) => [line.key, line.amount]));
+  assert.ok(Math.abs(byKey.items - 79) < 1e-9); // 725 CNY = 100 USD = 79 GBP
+  assert.ok(Math.abs(byKey.international - (15 + 7.5) * 0.79) < 1e-9);
+  assert.ok(Math.abs(byKey.serviceFee - 79 * 0.05) < 1e-9); // Basetao 5% preset
+  assert.ok(Math.abs(result.total - (79 + 79 * 0.05 + 22.5 * 0.79)) < 1e-9);
+  assert.ok(Math.abs(result.perItem - result.total / 2) < 1e-9);
+});
+
+test('agent calculator honours saved per-agent rate overrides', () => {
+  const result = qcv.calculateAgentShipping(
+    { agentId: 'kakobuy', country: 'GB', weightKg: '1', subtotal: '100', subtotalCurrency: 'USD', quantity: '1', customs: '10' },
+    { currency: 'GBP', legacyCurrency: 'USD', fxRates: {}, fxDefaults: {} },
+    { kakobuy: { feePct: 10, domesticCny: 72.5, firstKgUsd: 20, addKgUsd: 10, insurancePct: 0 } },
+  );
+  assert.equal(result.valid, true);
+  assert.equal(result.preset.customised, true);
+  const byKey = Object.fromEntries(result.lines.map((line) => [line.key, line.amount]));
+  assert.ok(Math.abs(byKey.items - 79) < 1e-9);
+  assert.ok(Math.abs(byKey.serviceFee - 7.9) < 1e-9);
+  assert.ok(Math.abs(byKey.domestic - 7.9) < 1e-9);
+  assert.ok(Math.abs(byKey.international - 15.8) < 1e-9);
+  assert.ok(Math.abs(byKey.customs - 10) < 1e-9);
+});
+
+test('agent calculator validates country, weight and subtotal', () => {
+  const result = qcv.calculateAgentShipping(
+    { agentId: 'kakobuy', country: '', weightKg: '0', subtotal: '', subtotalCurrency: 'CNY', quantity: '1' },
+    { currency: 'GBP', fxRates: {}, fxDefaults: {} },
+    {},
+  );
+  assert.equal(result.valid, false);
+  assert.match(result.errors.join(' '), /destination country/);
+  assert.match(result.errors.join(' '), /greater than zero/);
+  assert.match(result.errors.join(' '), /Item subtotal is required/);
 });
 
 test('calculates an auditable landed total and per-item amount', () => {
@@ -99,21 +143,15 @@ test('calculates an auditable landed total and per-item amount', () => {
   assert.equal(result.lines.length, 6);
 });
 
-test('withholds totals when any entered amount has no manual conversion rate', () => {
+test('legacy calculator converts with built-in rates when no manual rate exists', () => {
   const result = qcv.calculateShipping({
-    country: 'CA',
-    currency: 'GBP',
-    weightKg: '1',
-    quantity: '1',
-    subtotal: '50',
-    subtotalCurrency: 'CAD',
-    internationalShipping: '10',
-    internationalShippingCurrency: 'GBP',
+    country: 'CA', currency: 'GBP', weightKg: '1', quantity: '1',
+    subtotal: '50', subtotalCurrency: 'CAD',
+    internationalShipping: '10', internationalShippingCurrency: 'GBP',
   }, {});
-
   assert.equal(result.valid, true);
-  assert.equal(result.total, null);
-  assert.deepEqual(result.missingRates, [{ label: 'Item subtotal', from: 'CAD', to: 'GBP' }]);
+  assert.deepEqual(result.missingRates, []);
+  assert.ok(Math.abs(result.total - (50 / 1.36 * 0.79 + 10)) < 1e-9);
 });
 
 test('requires a currency for a nonzero item subtotal', () => {
@@ -148,4 +186,15 @@ test('rejects negative amounts, zero weight, and fractional item quantities', ()
   assert.match(result.errors.join(' '), /greater than zero/);
   assert.match(result.errors.join(' '), /whole number/);
   assert.match(result.errors.join(' '), /cannot be negative/);
+});
+
+test('agent list contains only agents verified operating in Dec 2026', () => {
+  const names = qcv.AGENTS.map((agent) => agent.name);
+  assert.ok(names.length >= 25);
+  for (const closed of ['Pandabuy', 'Wegobuy', 'Joyabuy', 'Mulebuy', 'Hoobuy', 'CNFans', 'ACBuy', 'AllChinaBuy', 'Hagobuy', 'LoongBuy']) {
+    assert.ok(!names.includes(closed), `closed agent ${closed} must not be listed`);
+  }
+  const html = qcv.renderShipping();
+  assert.match(html, /status checked Dec 2026/);
+  assert.match(html, /confirm your agent is still operating before sending money/);
 });

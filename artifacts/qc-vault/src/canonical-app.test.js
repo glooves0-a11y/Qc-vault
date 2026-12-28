@@ -48,7 +48,6 @@ test('canonical app loads enhancements and recommendations as static assets', ()
     'public/recommendation-engine.mjs',
     'public/manifest.webmanifest',
     'public/favicon.svg',
-    'public/sources.html',
     'public/_headers',
     'public/robots.txt',
   ]) {
@@ -65,7 +64,9 @@ test('canonical app has the full feature set on both routes', () => {
     'runQualitlySearch',
     'QCVRankRecommendations',
     'data-route="shipping"',
-    'sources.html',
+    'toggle-sidebar',
+    'qcv-cats-expanded',
+    'data-notifications-badge',
     'SAMPLE DATA',
     'qcv2-',
     'qcv-saved',
@@ -101,7 +102,35 @@ test('light monochrome meta, manifest and headers are consistent', () => {
   assert.match(headers, /X-Content-Type-Options: nosniff/);
   assert.match(headers, /Referrer-Policy:/);
   assert.ok(!/Content-Security-Policy/i.test(headers), 'no CSP that could break inline scripts');
-  const sources = read('public/sources.html');
-  assert.match(sources, /<meta name="theme-color" content="#ffffff">/);
-  assert.ok(!sources.includes('#101014'), 'sources.html still uses the dark theme');
+});
+
+test('QC Sources page is removed and old links route home', () => {
+  assert.ok(!indexHtml.includes('sources.html'), 'canonical app still links to sources.html');
+  assert.ok(!indexHtml.includes('QC Sources'), 'canonical app still mentions QC Sources');
+  assert.ok(!existsSync(path.join(appRoot, 'public/sources.html')), 'public/sources.html should be deleted');
+  assert.match(indexHtml, /id==='sources'\|\|id==='source'\)id='home'/);
+});
+
+test('sidebar, hamburger and notifications are wired', () => {
+  for (const marker of [
+    'toggleSidebar', 'applySidebar', 'sidebar-collapsed', 'qcv-collapsed',
+    'aria-controls="qcv-sidebar"', 'pushNotification', 'updateNotificationBadges',
+    'toggle-categories', 'Explore', 'Help Center',
+  ]) {
+    assert.ok(indexHtml.includes(marker), `canonical app is missing ${marker}`);
+  }
+  assert.ok(!indexHtml.includes('id="qnav"'), 'duplicated pill navigation should be removed');
+});
+
+test('home hero is not duplicated by the page header', () => {
+  assert.match(indexHtml, /if\(id==='home'\)return extra/);
+  // Once in the hero markup, once in pageTitles for the document title.
+  assert.equal(indexHtml.split('Find products. Check the evidence.').length - 1, 2);
+});
+
+test('liquid glass styles ship with solid and reduced-transparency fallbacks', () => {
+  assert.match(indexHtml, /backdrop-filter: blur\(20px\) saturate\(160%\)/);
+  assert.match(indexHtml, /@supports \(\(backdrop-filter: blur\(1px\)\)/);
+  assert.match(indexHtml, /prefers-reduced-transparency: reduce/);
+  assert.match(indexHtml, /prefers-reduced-motion: reduce/);
 });
