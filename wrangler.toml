@@ -1,0 +1,4 @@
+# QC Vault static frontend — Cloudflare Pages
+name = "qc-vault"
+pages_build_output_dir = "./artifacts/qc-vault/dist/public"
+compatibility_date = "2026-12-23"
