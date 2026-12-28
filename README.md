@@ -82,7 +82,7 @@ node --test src/*.test.js
 ## Project layout
 
 - `artifacts/qc-vault/` — the website (canonical HTML app + static assets in
-  `public/`, including `sources.html`, the QC source directory).
+  `public/`).
 - `functions/` — Cloudflare Pages Function for Qualit.ly live search.
 - `artifacts/api-server/`, `lib/` — retained Express/Postgres workspace; not
   hosted by Pages and not required for the static site or the Pages Function.
