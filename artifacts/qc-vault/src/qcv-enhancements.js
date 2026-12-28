@@ -57,6 +57,23 @@
     ['yoybuy', 'Yoybuy', 0, 0, 18, 9, 0],
     ['zentbuy', 'ZentBuy', 0, 0, 15, 7.5, 0],
   ];
+  // Take up to `limit` items whose ids are not in `seenIds`, recording the
+  // taken ids so home shelves never repeat the same product. Order is the
+  // caller's (already sorted) order; shelves only backfill with repeats if
+  // the caller passes a pool that is already exhausted, which home avoids
+  // by passing full sorted pools.
+  const takeDistinctShelfItems = (items, seenIds, limit) => {
+    const out = [];
+    for (const item of Array.isArray(items) ? items : []) {
+      if (out.length >= limit) break;
+      if (!item || item.id === undefined || item.id === null) continue;
+      const key = String(item.id);
+      if (seenIds.has(key)) continue;
+      seenIds.add(key);
+      out.push(item);
+    }
+    return out;
+  };
   const AGENTS = AGENT_ROWS.map(([id, name, feePct, domesticCny, firstKgUsd, addKgUsd, insurancePct]) => ({
     id, name, feePct, domesticCny, firstKgUsd, addKgUsd, insurancePct,
   }));
@@ -660,6 +677,8 @@
     effectiveRates,
     renderSettings,
     renderShipping,
+    renderStoredCalculation,
+    takeDistinctShelfItems,
     prefillFromProduct,
     getCalculation: () => storageRead('shipping-calculation', {}),
   };
@@ -683,11 +702,17 @@
         root.querySelectorAll('.qpage').forEach((item) => item.classList.toggle('active', item === page));
         const hero = root.querySelector('#qhero');
         if (hero) hero.style.display = 'none';
-        root.querySelectorAll('[data-route]').forEach((item) => {
+        root.querySelectorAll('.qcv-sidebar [data-route], .qmobile [data-route]').forEach((item) => {
           const on = item.dataset.route === 'shipping';
           item.classList.toggle('active', on);
           if (on) item.setAttribute('aria-current', 'page');
           else item.removeAttribute('aria-current');
+        });
+        root.querySelectorAll('[data-route]:not(.qcv-sidebtn)').forEach((item) => {
+          if (!item.closest('.qmobile')) {
+            item.classList.remove('active');
+            item.removeAttribute('aria-current');
+          }
         });
         document.title = 'QC Vault — Shipping calculator';
         if (pushHistory && location.hash !== '#/shipping') {

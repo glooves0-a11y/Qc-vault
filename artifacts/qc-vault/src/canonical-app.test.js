@@ -129,8 +129,49 @@ test('home hero is not duplicated by the page header', () => {
 });
 
 test('liquid glass styles ship with solid and reduced-transparency fallbacks', () => {
-  assert.match(indexHtml, /backdrop-filter: blur\(20px\) saturate\(160%\)/);
+  assert.match(indexHtml, /backdrop-filter: blur\(22px\) saturate\(185%\)/);
   assert.match(indexHtml, /@supports \(\(backdrop-filter: blur\(1px\)\)/);
   assert.match(indexHtml, /prefers-reduced-transparency: reduce/);
   assert.match(indexHtml, /prefers-reduced-motion: reduce/);
+});
+
+test('sidebar routes are unique so exactly one nav item can be active', () => {
+  const aside = indexHtml.slice(
+    indexHtml.indexOf('<aside class="qcv-sidebar"'),
+    indexHtml.indexOf('</aside>'),
+  );
+  const routes = [...aside.matchAll(/class="qcv-sidebtn[^"]*" data-route="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(routes.length >= 15, `expected sidebar routes, got ${routes.length}`);
+  assert.equal(new Set(routes).size, routes.length, `duplicate sidebar routes: ${routes.join(',')}`);
+  assert.ok(routes.includes('history') && routes.includes('notifications'));
+  assert.ok(routes.includes('guide') && routes.includes('help'));
+  // Active marking is scoped to the sidebar/mobile navs, not every
+  // data-route button on the page (top bar, footer, shelf links).
+  assert.match(indexHtml, /querySelectorAll\('\.qcv-sidebar \[data-route\],\.qmobile \[data-route\]'\)/);
+});
+
+test('settings icon is a gear, not a sun/brightness icon', () => {
+  assert.match(indexHtml, /M19\.4 15a1\.65 1\.65 0 0 0 \.33 1\.82/);
+  assert.ok(!indexHtml.includes('M12 2.8v2.6'), 'old sun-like settings icon still present');
+  assert.ok(!/toggle-theme|dark mode/i.test(indexHtml), 'unexpected theme toggle');
+});
+
+test('home shelves deduplicate products across sections', () => {
+  assert.match(indexHtml, /seenShelfIds/);
+  assert.equal(indexHtml.split('takeDistinct(').length - 1, 4); // 4 shelves
+  assert.match(indexHtml, /takeDistinctShelfItems/);
+});
+
+test('missing product images get a designed placeholder and one retry', () => {
+  assert.match(indexHtml, /qimg-initial/);
+  assert.match(indexHtml, /referrerpolicy="no-referrer"/);
+  assert.match(indexHtml, /qcv-retry=1/);
+  assert.match(indexHtml, /No image available/);
+});
+
+test('sidebar labels have room and the footer is pinned', () => {
+  assert.match(indexHtml, /\.qcv-sidebar \{\n  display: flex; flex-direction: column; width: 224px/);
+  assert.match(indexHtml, /#qcv-functional \{ padding-left: 224px/);
+  assert.match(indexHtml, /\.qcv-sidefoot \{ flex: none;/);
+  assert.match(indexHtml, /\.qcv-sidenav \{[^}]*overflow-y: auto/);
 });
