@@ -706,10 +706,10 @@
         root.querySelectorAll('.qpage').forEach((item) => item.classList.toggle('active', item === page));
         root.querySelector('#qhero').style.display = 'none';
         root.querySelector('#qnav').style.display = 'none';
-        root.querySelectorAll('[data-route]').forEach((item) => item.classList.toggle('active', item.dataset.route === 'shipping'));
+        root.querySelectorAll('[data-route]').forEach((item) => { const on = item.dataset.route === 'shipping'; item.classList.toggle('active', on); if (on) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current'); });
         document.title = 'QC Vault — Shipping calculator';
-        if (pushHistory && location.pathname !== '/shipping') {
-          history.pushState({ qcv: 'shipping' }, '', '/shipping');
+        if (pushHistory && location.hash !== '#/shipping') {
+          history.pushState({ qcv: 'shipping' }, '', `${location.pathname}#/shipping`);
         }
         renderStoredCalculation(defaultCalculation());
         window.scrollTo({ top: 0, behavior: 'instant' });
@@ -745,11 +745,11 @@
         addProductCalculatorLink();
       }
       window.addEventListener('popstate', () => {
-        if (location.pathname.replace(/\/+$/, '').endsWith('/shipping')) {
+        if (location.hash === '#/shipping' || location.pathname.replace(/\/+$/, '').endsWith('/shipping')) {
           activateShipping(false);
         }
       });
-      if (location.pathname.replace(/\/+$/, '').endsWith('/shipping')) activateShipping(false);
+      if (location.hash === '#/shipping' || location.pathname.replace(/\/+$/, '').endsWith('/shipping')) activateShipping(false);
     });
   }
 })();
