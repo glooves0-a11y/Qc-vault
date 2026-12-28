@@ -198,3 +198,17 @@ test('agent list contains only agents verified operating in Dec 2026', () => {
   assert.match(html, /status checked Dec 2026/);
   assert.match(html, /confirm your agent is still operating before sending money/);
 });
+
+test('takeDistinctShelfItems never repeats products across shelves', () => {
+  const seen = new Set();
+  const pool = [{ id: 1 }, { id: 2 }, { id: 3 }, { id: 4 }, { id: 5 }, { id: 6 }];
+  assert.deepEqual(qcv.takeDistinctShelfItems(pool, seen, 3).map((p) => p.id), [1, 2, 3]);
+  assert.deepEqual(qcv.takeDistinctShelfItems(pool, seen, 3).map((p) => p.id), [4, 5, 6]);
+  assert.deepEqual(qcv.takeDistinctShelfItems(pool, seen, 3), []);
+  // String/number ids collide, missing ids are skipped, order is preserved.
+  const seen2 = new Set(['2']);
+  assert.deepEqual(
+    qcv.takeDistinctShelfItems([{ id: '2' }, { name: 'no id' }, { id: 9 }, { id: 7 }], seen2, 5).map((p) => p.id),
+    [9, 7],
+  );
+});
