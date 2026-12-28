@@ -79,3 +79,40 @@ Still pending API credentials: Qualit.ly live catalogue search requires `QUALITL
 - No user data was changed during browser QA.
 - The Pages Function's successful-response mapping was also exercised with a mocked provider response: only HTTPS preview URLs from `cdn.qualit.ly` were retained, and the API key was not included in the returned payload.
 - A real provider-key request has not been tested because no `QUALITLY_API_KEY` secret has been configured. Dedicated iPhone-width testing and a full pnpm workspace build remain outstanding.
+
+
+## Update — 28 December 2026 (canonical app + light monochrome)
+
+Base: `qc-vault-liquid-glass` branch (the most complete code: expanded
+catalogue, home shelves, repeat-safe CSV import, JSON backup restore,
+`sources.html`, and the Qualit.ly Cloudflare Pages Function), plus the
+typography (DM Sans / Space Grotesk / Poppins) and sidebar navigation from
+`restore-cloudflare-project`, rebuilt inside the functional app. The
+dark/liquid-glass colours were replaced with the user-selected light
+monochrome theme. **Not deployed yet** — production (`main`) still needs this
+project merged/uploaded; see README deploy steps.
+
+- One canonical app: `index.html` and `public/qc-vault.html` are now
+  byte-identical and both include recommendations, the Qualit.ly panel,
+  provenance labelling, and the shipping calculator / currency settings
+  (`public/qcv-enhancements.js`, kept in sync with the `src/` copy).
+  Automated tests fail if the copies drift apart again.
+- Removed the hidden legacy UI, redesign layer and their scripts/styles
+  (including the example "30% Coupon & $500 Bonus" promo and unverified
+  seller-directory counts). Only the catalogue data the app needs is kept.
+  Canonical HTML is ~271 KB, down from ~314 KB on the liquid-glass branch,
+  despite adding the shipping/settings features.
+- Legacy browser data is preserved: `qcv-saved` ids merge into `qcv2-saved`,
+  and `qcv-imported` products load alongside `qcv2-imported`.
+- Accessibility: labelled filter/search controls, save buttons with
+  `aria-label`/`aria-pressed`, keyboard-operable product titles, modal
+  `role="dialog"` with focus trap/Escape/focus restore, lazy/async images.
+- Meta/platform: light `theme-color`, description, Open Graph/Twitter tags,
+  canonical URL, manifest with icon, `public/_headers` security headers
+  (no CSP, so inline scripts keep working; `/api/*` is no-store/noindex).
+- Repo hygiene: removed the nested migration zip, the obsolete unpack
+  workflow and committed `*.tsbuildinfo` files; `.gitignore` covers them.
+
+Still pending: `QUALITLY_API_KEY` must be added as a Cloudflare Pages secret
+for live search (never committed); no backend/auth/database or cross-device
+sync; the Express API workspace remains unhosted.

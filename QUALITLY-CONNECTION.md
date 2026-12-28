@@ -20,7 +20,7 @@ Cloudflare Pages maps the file path to the API URL. The function runs on the ser
 2. In Cloudflare, open **Workers & Pages** and select the **qc-vault** Pages project.
 3. Open **Settings → Variables and Secrets**.
 4. Add a secret named `QUALITLY_API_KEY` and paste the key as its value. Add it to the **Production** environment; add it to **Preview** too only if preview deployments should use the live provider.
-5. Save the setting and redeploy the latest `qc-vault-modernisation` deployment, or trigger a new deployment after adding the secret.
+5. Save the setting and redeploy the latest `main` (production) deployment, or trigger a new deployment after adding the secret.
 6. Open QC Vault → Home → **Search live QC records**.
 
 Until the secret is configured, the function safely returns `configured: false` and the app links to the public Qualit.ly catalogue. Do not paste the key into QC Vault, browser developer tools, chat, Git, a frontend `.env` file, or a client-side setting.

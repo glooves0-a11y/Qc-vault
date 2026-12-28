@@ -65,3 +65,15 @@ Open the forwarded port 5173 preview. Stop the Codespace when not actively using
 ## No paid services enabled
 
 No paid hosting, add-ons, research credits, or API subscriptions have been enabled by this migration. Check the current provider dashboard limits before enabling any paid tier.
+
+## Canonical app and production branch (28 Dec 2026)
+
+- Production builds from `main`. Side-branch updates do not deploy until
+  merged/uploaded to `main`.
+- `/` and `/qc-vault` serve the identical canonical app
+  (`artifacts/qc-vault/index.html` == `artifacts/qc-vault/public/qc-vault.html`,
+  enforced by tests). Static assets (`qcv-enhancements.js`,
+  `recommendation-engine.mjs`, `sources.html`, `manifest.webmanifest`,
+  `_headers`, `robots.txt`, `favicon.svg`) live in
+  `artifacts/qc-vault/public/` and are copied to the build output root.
+- `functions/` stays at the repository root for the Qualit.ly Pages Function.
