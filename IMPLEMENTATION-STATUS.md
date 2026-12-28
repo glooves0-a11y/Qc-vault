@@ -116,3 +116,29 @@ project merged/uploaded; see README deploy steps.
 Still pending: `QUALITLY_API_KEY` must be added as a Cloudflare Pages secret
 for live search (never committed); no backend/auth/database or cross-device
 sync; the Express API workspace remains unhosted.
+
+## Update — 28 December 2026 (quality pass, not yet deployed)
+
+- QC Sources page removed entirely (`public/sources.html` deleted, all links
+  removed; old `#/sources` links land on Home).
+- Reference-style layout: slim white sidebar with thin line icons, Explore
+  categories with Show more/less, Tools, Notifications/Settings/Help at the
+  bottom; centred wordmark + rounded search pill hero (single hero); clean
+  product cards (bold converted price + source price, seller, QC count,
+  image fallback placeholder). Pill navigation removed.
+- Hamburger works: desktop collapse to icon rail (persisted), mobile drawer
+  with overlay, Escape and focus handling.
+- Notifications: new bell icon with unread badge; real local activity log
+  (saves, imports, outfits, watchlist) plus watchlist; no fake notifications.
+- Settings: 14 display currencies, delivery preferences, editable
+  approximate exchange rates with reset; prices convert immediately
+  everywhere (no more "GBP unavailable").
+- Liquid-glass treatment: frosted translucent sidebar/top bar/search/cards
+  over a soft monochrome gradient, with solid fallbacks and
+  prefers-reduced-transparency / reduced-motion support.
+- Shipping calculator: simple agent-first flow with 27 agents verified
+  operating in Dec 2026 checks (closed agents such as Pandabuy, Wegobuy,
+  Mulebuy, Hoobuy, CNFans, ACBuy, AllChinaBuy and Hagobuy excluded;
+  status-checked note shown in the calculator),
+  editable per-agent rate presets saved locally, instant total + breakdown.
+  Presets are labelled editable estimates, not live/official pricing.

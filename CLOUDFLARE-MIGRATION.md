@@ -73,7 +73,7 @@ No paid hosting, add-ons, research credits, or API subscriptions have been enabl
 - `/` and `/qc-vault` serve the identical canonical app
   (`artifacts/qc-vault/index.html` == `artifacts/qc-vault/public/qc-vault.html`,
   enforced by tests). Static assets (`qcv-enhancements.js`,
-  `recommendation-engine.mjs`, `sources.html`, `manifest.webmanifest`,
+  `recommendation-engine.mjs`, `manifest.webmanifest`,
   `_headers`, `robots.txt`, `favicon.svg`) live in
   `artifacts/qc-vault/public/` and are copied to the build output root.
 - `functions/` stays at the repository root for the Qualit.ly Pages Function.
