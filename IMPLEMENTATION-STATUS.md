@@ -146,11 +146,6 @@ sync; the Express API workspace remains unhosted.
 
 ## Overnight quality pass (29 Dec 2026)
 
-- Sellers page is now powered by `artifacts/qc-vault/public/sellers.json`
-  (300 sellers generated from the researched directory CSV; lazy-loaded,
-  search/platform/category filters, confidence/name/platform sort,
-  show-more batches, local-catalogue fallback with retry on fetch failure).
-  No email addresses or personal contact details are included.
 - Catalogue: category chips, most-QC-references sort, result counts with
   aria-live, empty state with clear-filters that recovers in place.
 - Product: breadcrumbs, related products (distinct names), watch and
@@ -159,5 +154,7 @@ sync; the Express API workspace remains unhosted.
 - SEO/PWA/perf: per-route title/description/OG/Twitter meta, sitemap.xml,
   robots sitemap reference, manifest categories/lang, image dimensions and
   qcradar preconnect.
-- Verified: 44/44 tests, Vite production build (sellers.json + sitemap in
-  output), 24/24 jsdom DOM smoke checks against the built app.
+- Verified: 44/44 tests, Vite production build (sitemap in output), 24/24 jsdom DOM smoke checks against the built app.
+- The 300-seller directory page was removed at the user's request
+  (29 Dec 2026): Sellers nav/route, directory UI and `sellers.json`
+  deleted; `#/sellers` now lands on Home. Catalogue seller names stay.

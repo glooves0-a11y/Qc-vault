@@ -235,36 +235,7 @@ test('takeDistinctShelfItems dedupes by normalized name and image, within and ac
   assert.equal(qcv.normalizeShelfName('  Café  Hoodie — Black/White '), 'cafe hoodie black white');
 });
 
-test('seller directory data is complete and contains no personal contact details', async () => {
-  const { readFileSync } = await import('node:fs');
-  const data = JSON.parse(readFileSync(new URL('../public/sellers.json', import.meta.url), 'utf8'));
-  assert.equal(data.count, 300);
-  assert.equal(data.sellers.length, 300);
-  const emailPattern = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
-  const platforms = new Set();
-  for (const seller of data.sellers) {
-    for (const field of ['name', 'platform', 'storeUrl', 'knownFor', 'activity', 'sourceUrl', 'confidence']) {
-      assert.ok(String(seller[field] || '').trim(), `missing ${field} for ${seller.name}`);
-    }
-    assert.ok(Array.isArray(seller.categories) && seller.categories.length, `missing categories for ${seller.name}`);
-    assert.match(seller.storeUrl, /^https?:\/\//);
-    assert.ok(['high', 'medium'].includes(seller.confidence));
-    assert.ok(!emailPattern.test(JSON.stringify(seller)), `email-like value in ${seller.name}`);
-    platforms.add(seller.platform);
-  }
-  assert.deepEqual([...platforms].sort(), ['1688', 'Taobao', 'Weidian']);
-});
-
-test('filterSellers searches, filters by platform/category and sorts', () => {
-  const sellers = [
-    { name: 'Beta Shoes', platform: 'Taobao', categories: ['Shoes'], knownFor: 'Sneakers', confidence: 'medium' },
-    { name: 'Alpha Bags', platform: '1688', categories: ['Bags'], knownFor: 'Totes', confidence: 'high' },
-    { name: 'Gamma Shoes', platform: 'Taobao', categories: ['Shoes', 'Sneakers'], knownFor: 'Runners', confidence: 'high' },
-  ];
-  assert.deepEqual(qcv.filterSellers(sellers, { query: 'shoes' }).map((s) => s.name), ['Gamma Shoes', 'Beta Shoes']);
-  assert.deepEqual(qcv.filterSellers(sellers, { platform: '1688' }).map((s) => s.name), ['Alpha Bags']);
-  assert.deepEqual(qcv.filterSellers(sellers, { category: 'bags' }).map((s) => s.name), ['Alpha Bags']);
-  assert.deepEqual(qcv.filterSellers(sellers, { sort: 'name' }).map((s) => s.name), ['Alpha Bags', 'Beta Shoes', 'Gamma Shoes']);
-  assert.deepEqual(qcv.filterSellers(sellers, { query: 'shoes runners' }).map((s) => s.name), ['Gamma Shoes']);
-  assert.deepEqual(qcv.sellerCategoryList(sellers)[0], { label: 'Shoes', count: 2 });
+test('seller directory helpers are removed with the sellers page', () => {
+  assert.equal(qcv.filterSellers, undefined);
+  assert.equal(qcv.sellerCategoryList, undefined);
 });
