@@ -142,3 +142,19 @@ sync; the Express API workspace remains unhosted.
   status-checked note shown in the calculator),
   editable per-agent rate presets saved locally, instant total + breakdown.
   Presets are labelled editable estimates, not live/official pricing.
+
+
+## Overnight quality pass (29 Dec 2026)
+
+- Catalogue: category chips, most-QC-references sort, result counts with
+  aria-live, empty state with clear-filters that recovers in place.
+- Product: breadcrumbs, related products (distinct names), watch and
+  share/copy-link actions, recently-viewed shelf on Home, saved-count badge.
+- Guide/Help: agent/QC/shipping/currency guidance, QC checklist, FAQ accordion.
+- SEO/PWA/perf: per-route title/description/OG/Twitter meta, sitemap.xml,
+  robots sitemap reference, manifest categories/lang, image dimensions and
+  qcradar preconnect.
+- Verified: 44/44 tests, Vite production build (sitemap in output), 24/24 jsdom DOM smoke checks against the built app.
+- The 300-seller directory page was removed at the user's request
+  (29 Dec 2026): Sellers nav/route, directory UI and `sellers.json`
+  deleted; `#/sellers` now lands on Home. Catalogue seller names stay.

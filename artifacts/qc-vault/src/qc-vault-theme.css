@@ -756,3 +756,20 @@ body {
   .qcv-sidebtn { min-height: 29px; padding: 4px 10px; font-size: 13px; }
   .qcv-sidefoot { margin-top: 5px; padding-top: 7px; gap: 0; }
 }
+
+/* Overnight quality pass: breadcrumbs, FAQ, chips */
+#qcv-functional .qcat-chips{margin:4px 0 14px}
+#qcv-functional .qchip.active{background:#111;color:#fff;border-color:#111}
+#qcv-functional .qseller-activity,#qcv-functional .qseller-notes{color:var(--muted)}
+#qcv-functional .qbreadcrumbs{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 14px;font-size:11.5px;color:var(--muted)}
+#qcv-functional .qbreadcrumbs button{border:0;background:none;padding:2px;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#qcv-functional .qbreadcrumbs [aria-current]{color:var(--text);font-weight:700;max-width:46ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#qcv-functional .qrelated{margin-top:30px}
+#qcv-functional .qempty-inline{border:1px dashed rgba(17,17,17,.25);border-radius:12px;padding:12px}
+#qcv-functional .qchecklist{margin:8px 0;padding-left:20px;line-height:1.9;font-size:12.5px;color:var(--muted)}
+#qcv-functional .qfaq{border-top:1px solid rgba(17,17,17,.1);padding:11px 0}
+#qcv-functional .qfaq summary{cursor:pointer;font-weight:700;font-size:13px}
+#qcv-functional .qfaq summary:focus-visible{outline:2px solid #111;outline-offset:3px;border-radius:6px}
+#qcv-functional kbd{border:1px solid rgba(17,17,17,.25);border-bottom-width:2px;border-radius:6px;padding:1px 6px;font-family:inherit;background:rgba(255,255,255,.7)}
+#qcv-functional .qcv-saved-badge{margin-left:auto}
+#qcv-functional .qphoto img{aspect-ratio:1/1}

@@ -234,3 +234,8 @@ test('takeDistinctShelfItems dedupes by normalized name and image, within and ac
   assert.deepEqual(qcv.takeDistinctShelfItems(pool, seen, 3), []);
   assert.equal(qcv.normalizeShelfName('  Café  Hoodie — Black/White '), 'cafe hoodie black white');
 });
+
+test('seller directory helpers are removed with the sellers page', () => {
+  assert.equal(qcv.filterSellers, undefined);
+  assert.equal(qcv.sellerCategoryList, undefined);
+});

@@ -108,7 +108,7 @@ test('QC Sources page is removed and old links route home', () => {
   assert.ok(!indexHtml.includes('sources.html'), 'canonical app still links to sources.html');
   assert.ok(!indexHtml.includes('QC Sources'), 'canonical app still mentions QC Sources');
   assert.ok(!existsSync(path.join(appRoot, 'public/sources.html')), 'public/sources.html should be deleted');
-  assert.match(indexHtml, /id==='sources'\|\|id==='source'\)id='home'/);
+  assert.match(indexHtml, /id==='sources'\|\|id==='source'\|\|id==='sellers'\)id='home'/);
 });
 
 test('sidebar, hamburger and notifications are wired', () => {
@@ -158,7 +158,7 @@ test('settings icon is a gear, not a sun/brightness icon', () => {
 
 test('home shelves deduplicate products across sections', () => {
   assert.match(indexHtml, /seenShelfIds/);
-  assert.equal(indexHtml.split('takeDistinct(').length - 1, 4); // 4 shelves
+  assert.equal(indexHtml.split('takeDistinct(').length - 1, 5); // 5 shelves incl. Recently viewed
   assert.match(indexHtml, /takeDistinctShelfItems/);
 });
 
@@ -199,9 +199,9 @@ test('compact desktop sidebar fits main nav, Explore, Tools and footer at 800px 
   const row = px(/\.qcv-sidebtn \{ min-height: (\d+)px/);
   const label = 11 * 1.2 + 7 + 3;
   const foot = px(/\.qcv-sidefoot \{ margin-top: (\d+)px/) + 7 + 1 + 3 * row;
-  // Collapsed Explore: 9 main + 6 categories + Show more + 4 tools = 20 rows,
+  // Collapsed Explore: 8 main + 6 categories + Show more + 4 tools = 19 rows,
   // plus Explore and Tools section labels.
-  const total = sidebarPad + sidebarPadBottom + brand + 20 * row + 2 * label + foot;
+  const total = sidebarPad + sidebarPadBottom + brand + 19 * row + 2 * label + foot;
   assert.ok(total <= 800, `compact sidebar needs ${total.toFixed(1)}px, over an 800px viewport`);
 });
 
@@ -214,4 +214,36 @@ test('home shelves dedupe by normalized name and image, not only id', () => {
   // recommendation pool is wide enough to backfill after dedupe.
   assert.match(indexHtml, /seenShelfIds\.has\('name:'\+n\)/);
   assert.match(indexHtml, /\{limit:120\}/);
+});
+
+test('300-seller directory page is removed and old links route home', () => {
+  assert.ok(!indexHtml.includes('sellers.json'), 'canonical app still references sellers.json');
+  assert.ok(!indexHtml.includes('data-route="sellers"'), 'canonical app still has a Sellers nav entry');
+  assert.ok(!indexHtml.includes('qsellers-'), 'canonical app still has sellers search/filter UI');
+  assert.ok(!indexHtml.includes('renderSellers'), 'canonical app still renders the sellers directory');
+  assert.ok(!indexHtml.includes('300-seller'), 'canonical app still mentions the 300-seller directory');
+  assert.ok(!indexHtml.includes('Browse sellers'), 'guide still links to the removed sellers page');
+  assert.ok(!existsSync(path.join(appRoot, 'public/sellers.json')), 'public/sellers.json should be deleted');
+  assert.match(indexHtml, /id==='sellers'\)id='home'/);
+  const sitemap = read('public/sitemap.xml');
+  assert.ok(!sitemap.includes('#/sellers'), 'sitemap still lists the removed sellers page');
+  // Catalogue seller names/info stay: product cards and the individual
+  // seller profile route are not part of the directory page.
+  assert.ok(indexHtml.includes('sellerName'), 'catalogue seller names should stay');
+  assert.ok(indexHtml.includes('function renderSeller(name)'), 'individual seller profile should stay');
+});
+
+test('catalogue, product and guide quality wiring is present', () => {
+  assert.match(indexHtml, /Most QC references/);
+  assert.match(indexHtml, /qcat-chips/);
+  assert.match(indexHtml, /No products match these filters/);
+  assert.match(indexHtml, /qbreadcrumbs/);
+  assert.match(indexHtml, /Related products/);
+  assert.match(indexHtml, /share-product/);
+  assert.match(indexHtml, /watch-product/);
+  assert.match(indexHtml, /Recently viewed/);
+  assert.match(indexHtml, /data-saved-badge/);
+  assert.match(indexHtml, /Frequently asked questions/);
+  assert.match(indexHtml, /QC checklist/);
+  assert.ok(existsSync(path.join(appRoot, 'public/sitemap.xml')));
 });
