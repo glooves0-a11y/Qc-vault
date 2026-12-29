@@ -142,3 +142,22 @@ sync; the Express API workspace remains unhosted.
   status-checked note shown in the calculator),
   editable per-agent rate presets saved locally, instant total + breakdown.
   Presets are labelled editable estimates, not live/official pricing.
+
+
+## Overnight quality pass (29 Dec 2026)
+
+- Sellers page is now powered by `artifacts/qc-vault/public/sellers.json`
+  (300 sellers generated from the researched directory CSV; lazy-loaded,
+  search/platform/category filters, confidence/name/platform sort,
+  show-more batches, local-catalogue fallback with retry on fetch failure).
+  No email addresses or personal contact details are included.
+- Catalogue: category chips, most-QC-references sort, result counts with
+  aria-live, empty state with clear-filters that recovers in place.
+- Product: breadcrumbs, related products (distinct names), watch and
+  share/copy-link actions, recently-viewed shelf on Home, saved-count badge.
+- Guide/Help: agent/QC/shipping/currency guidance, QC checklist, FAQ accordion.
+- SEO/PWA/perf: per-route title/description/OG/Twitter meta, sitemap.xml,
+  robots sitemap reference, manifest categories/lang, image dimensions and
+  qcradar preconnect.
+- Verified: 44/44 tests, Vite production build (sellers.json + sitemap in
+  output), 24/24 jsdom DOM smoke checks against the built app.

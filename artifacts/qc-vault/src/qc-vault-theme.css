@@ -756,3 +756,41 @@ body {
   .qcv-sidebtn { min-height: 29px; padding: 4px 10px; font-size: 13px; }
   .qcv-sidefoot { margin-top: 5px; padding-top: 7px; gap: 0; }
 }
+
+/* Overnight quality pass: sellers directory, breadcrumbs, FAQ, chips */
+#qcv-functional .qcat-chips{margin:4px 0 14px}
+#qcv-functional .qchip.active{background:#111;color:#fff;border-color:#111}
+#qcv-functional .qsellers-toolbar select{max-width:220px}
+#qcv-functional .qseller-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+#qcv-functional .qseller-card{display:flex;flex-direction:column;gap:9px;padding:16px;border-radius:18px;background:rgba(255,255,255,.58);border:1px solid rgba(17,17,17,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 10px 28px rgba(17,17,17,.06);backdrop-filter:blur(16px) saturate(175%);-webkit-backdrop-filter:blur(16px) saturate(175%)}
+#qcv-functional .qseller-head{display:flex;gap:11px;align-items:flex-start}
+#qcv-functional .qseller-head .qavatar{width:40px;height:40px;flex:none;border-radius:13px;background:#111;color:#fff;display:grid;place-items:center;font-weight:800}
+#qcv-functional .qseller-head h3{margin:0 0 6px;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+#qcv-functional .qseller-badges{display:flex;gap:6px;flex-wrap:wrap}
+#qcv-functional .qplatform-badge,#qcv-functional .qconfidence{border:1px solid rgba(17,17,17,.16);border-radius:999px;padding:3px 8px;font-size:9px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+#qcv-functional .qplatform-badge{background:#111;color:#fff;border-color:#111}
+#qcv-functional .qconfidence-high{background:rgba(17,17,17,.08)}
+#qcv-functional .qconfidence-medium{background:rgba(255,255,255,.65);color:#444}
+#qcv-functional .qseller-cats{margin:0}
+#qcv-functional .qseller-known,#qcv-functional .qseller-activity,#qcv-functional .qseller-notes{margin:0;font-size:11.5px}
+#qcv-functional .qseller-activity,#qcv-functional .qseller-notes{color:var(--muted)}
+#qcv-functional .qseller-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+#qcv-functional .qseller-actions .qbtn{text-decoration:none;display:inline-flex;align-items:center}
+#qcv-functional .qseller-more{display:flex;justify-content:center;margin:20px 0}
+#qcv-functional .qbreadcrumbs{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 14px;font-size:11.5px;color:var(--muted)}
+#qcv-functional .qbreadcrumbs button{border:0;background:none;padding:2px;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#qcv-functional .qbreadcrumbs [aria-current]{color:var(--text);font-weight:700;max-width:46ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#qcv-functional .qrelated{margin-top:30px}
+#qcv-functional .qempty-inline{border:1px dashed rgba(17,17,17,.25);border-radius:12px;padding:12px}
+#qcv-functional .qchecklist{margin:8px 0;padding-left:20px;line-height:1.9;font-size:12.5px;color:var(--muted)}
+#qcv-functional .qfaq{border-top:1px solid rgba(17,17,17,.1);padding:11px 0}
+#qcv-functional .qfaq summary{cursor:pointer;font-weight:700;font-size:13px}
+#qcv-functional .qfaq summary:focus-visible{outline:2px solid #111;outline-offset:3px;border-radius:6px}
+#qcv-functional kbd{border:1px solid rgba(17,17,17,.25);border-bottom-width:2px;border-radius:6px;padding:1px 6px;font-family:inherit;background:rgba(255,255,255,.7)}
+#qcv-functional .qcv-saved-badge{margin-left:auto}
+#qcv-functional .qphoto img{aspect-ratio:1/1}
+@media(max-width:1050px){#qcv-functional .qseller-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){#qcv-functional .qseller-grid{grid-template-columns:1fr}#qcv-functional .qsellers-toolbar select{max-width:none;flex:1}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#qcv-functional .qseller-card{background:#fff}}
+@media (prefers-reduced-transparency:reduce){#qcv-functional .qseller-card{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media (prefers-reduced-motion:reduce){#qcv-functional .qseller-card{transition:none}}

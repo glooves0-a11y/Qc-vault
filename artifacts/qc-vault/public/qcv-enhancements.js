@@ -97,6 +97,49 @@
     }
     return out;
   };
+  // Seller directory (public/sellers.json, lazy-loaded by the Sellers
+  // page). Pure helpers so search/filter/sort can be unit tested.
+  // Directory entries never contain emails or personal contact details;
+  // contact is through the store link / store chat only.
+  const sellerCategoryList = (sellers) => {
+    const counts = new Map();
+    for (const seller of Array.isArray(sellers) ? sellers : []) {
+      for (const category of Array.isArray(seller?.categories) ? seller.categories : []) {
+        const label = String(category || '').trim();
+        if (!label || label.toLowerCase() === 'not stated') continue;
+        const key = label.toLowerCase();
+        const entry = counts.get(key) || { label, count: 0 };
+        entry.count += 1;
+        counts.set(key, entry);
+      }
+    }
+    return [...counts.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+  };
+  const filterSellers = (sellers, options = {}) => {
+    const query = String(options.query || '').trim().toLowerCase();
+    const platform = String(options.platform || 'All');
+    const category = String(options.category || 'All').toLowerCase();
+    const sort = String(options.sort || 'confidence');
+    const confidenceRank = { high: 0, medium: 1, low: 2 };
+    const filtered = (Array.isArray(sellers) ? sellers : []).filter((seller) => {
+      if (!seller || !seller.name) return false;
+      if (platform !== 'All' && String(seller.platform || '') !== platform) return false;
+      const categories = Array.isArray(seller.categories) ? seller.categories : [];
+      if (category !== 'all' && !categories.some((c) => String(c).trim().toLowerCase() === category)) return false;
+      if (!query) return true;
+      const haystack = [seller.name, seller.platform, categories.join(' '), seller.knownFor, seller.notes]
+        .join(' ')
+        .toLowerCase();
+      return query.split(/\s+/).every((term) => haystack.includes(term));
+    });
+    const byName = (a, b) => String(a.name).localeCompare(String(b.name), undefined, { sensitivity: 'base' });
+    if (sort === 'name') filtered.sort(byName);
+    else if (sort === 'platform') filtered.sort((a, b) => String(a.platform).localeCompare(String(b.platform)) || byName(a, b));
+    else filtered.sort((a, b) =>
+      (confidenceRank[String(a.confidence || '').toLowerCase()] ?? 3) -
+        (confidenceRank[String(b.confidence || '').toLowerCase()] ?? 3) || byName(a, b));
+    return filtered;
+  };
   const AGENTS = AGENT_ROWS.map(([id, name, feePct, domesticCny, firstKgUsd, addKgUsd, insurancePct]) => ({
     id, name, feePct, domesticCny, firstKgUsd, addKgUsd, insurancePct,
   }));
@@ -703,6 +746,8 @@
     renderStoredCalculation,
     takeDistinctShelfItems,
     normalizeShelfName,
+    filterSellers,
+    sellerCategoryList,
     prefillFromProduct,
     getCalculation: () => storageRead('shipping-calculation', {}),
   };
