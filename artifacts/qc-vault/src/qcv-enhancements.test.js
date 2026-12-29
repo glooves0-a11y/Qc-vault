@@ -262,3 +262,36 @@ test('filterDiscovery searches, filters by category/quality and sorts by convert
   assert.deepEqual(qcv.discoveryCategories(products),
     [['Clothing', 2], ['Accessories', 1], ['Footwear', 1]]);
 });
+
+test('Discovery opens on Clothing with honest computed counts', () => {
+  assert.equal(qcv.DISCOVERY_DEFAULT_CATEGORY, 'Clothing');
+  assert.equal(qcv.discoveryState.category, 'Clothing',
+    'Discovery must default to Clothing on first open');
+  const products = [
+    { product_id: 'QCV-1', product_name: 'Beta Jacket', manufacturer: 'Acme', category: 'Clothing', quality_classification: 'A', price: 100, currency: 'USD' },
+    { product_id: 'QCV-2', product_name: 'Alpha Shoes', manufacturer: 'Beta Co', category: 'Footwear', quality_classification: 'B', price: 50, currency: 'GBP' },
+    { product_id: 'QCV-3', product_name: 'Gamma Hat', manufacturer: 'Acme', category: 'Clothing', quality_classification: 'C', price: null, currency: '' },
+  ];
+  const previous = { ...qcv.discoveryState };
+  try {
+    Object.assign(qcv.discoveryState, {
+      status: 'ready', products, target: 10000, researchDates: ['2026-12-29'],
+      query: '', category: qcv.DISCOVERY_DEFAULT_CATEGORY, quality: 'All', sort: 'name', shown: 48,
+    });
+    const html = qcv.renderDiscovery();
+    // Counts computed from data: 2 clothing of 3 total.
+    assert.match(html, /Clothing first:<\/b> 2 clothing products, from 3 researched products in total/);
+    assert.match(html, /earlier research batches also included other categories/i);
+    assert.match(html, /new batches are clothing-only/i);
+    // Clothing chip active, All chip still available with total count.
+    assert.match(html, /class="qchip active" data-action="discovery-category" data-cat="Clothing" aria-pressed="true">Clothing \(2\)/);
+    assert.match(html, /data-cat="All" aria-pressed="false">All \(3\)/);
+    // Default filter shows only clothing.
+    assert.deepEqual(
+      qcv.filterDiscovery(products, qcv.discoveryState).map((p) => p.product_id),
+      ['QCV-1', 'QCV-3'],
+    );
+  } finally {
+    Object.assign(qcv.discoveryState, previous);
+  }
+});
