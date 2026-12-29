@@ -546,6 +546,9 @@
   // QC-reference catalogue). Data lazy-loads from /discovery.json, generated
   // by scripts/build-discovery.mjs from the research dataset.
   const DISCOVERY_PAGE_SIZE = 48;
+  // Clothing is the focus: Discovery opens on Clothing, and the user can
+  // still tap All or any other category chip.
+  const DISCOVERY_DEFAULT_CATEGORY = 'Clothing';
   const DISCOVERY_QUALITY = {
     A: 'Independently verified',
     B: 'Partially supported',
@@ -555,7 +558,7 @@
   const discoveryState = {
     status: 'idle', // idle | loading | ready | error
     products: [], target: 10000, researchDates: [],
-    query: '', category: 'All', quality: 'All', sort: 'name', shown: DISCOVERY_PAGE_SIZE,
+    query: '', category: DISCOVERY_DEFAULT_CATEGORY, quality: 'All', sort: 'name', shown: DISCOVERY_PAGE_SIZE,
   };
   const discoveryPriceValue = (product, preferences = getPreferences()) => {
     const amount = Number(product?.price);
@@ -653,11 +656,19 @@
     if (!discoveryState.products.length) {
       return `<div class="qempty" role="status"><b>No researched products yet.</b><br>Discovery records will appear here as research batches are added.</div>`;
     }
-    const chips = [['All', discoveryState.products.length], ...discoveryCategories(discoveryState.products)]
+    const categories = discoveryCategories(discoveryState.products);
+    // Clothing chip first (after All); counts are computed from the loaded
+    // data so they can never go stale as new batches are added.
+    const clothingCount = categories.find(([name]) => name === DISCOVERY_DEFAULT_CATEGORY)?.[1] || 0;
+    const orderedCategories = [
+      ...categories.filter(([name]) => name === DISCOVERY_DEFAULT_CATEGORY),
+      ...categories.filter(([name]) => name !== DISCOVERY_DEFAULT_CATEGORY),
+    ];
+    const chips = [['All', discoveryState.products.length], ...orderedCategories]
       .map(([name, n]) => `<button type="button" class="qchip${discoveryState.category === name ? ' active' : ''}" data-action="discovery-category" data-cat="${escapeHtml(name)}" aria-pressed="${discoveryState.category === name}">${escapeHtml(name)} (${n})</button>`).join('');
     const qualityOptions = ['All', 'A', 'B', 'C', 'D']
       .map((q) => `<option value="${q}"${discoveryState.quality === q ? ' selected' : ''}>${q === 'All' ? 'All evidence levels' : `${q} — ${DISCOVERY_QUALITY[q]}`}</option>`).join('');
-    return `<p><b>${discoveryState.products.length.toLocaleString()} researched products</b> — growing toward ${discoveryState.target.toLocaleString()}. These are legitimate, original or unbranded products researched from manufacturer, retailer and review sources. They are <b>not</b> QC-photo listings, and no QC photographs or ratings are claimed for them.</p>
+    return `<p><b>Clothing first:</b> ${clothingCount.toLocaleString()} clothing products, from ${discoveryState.products.length.toLocaleString()} researched products in total — growing toward ${discoveryState.target.toLocaleString()}. Discovery opens on Clothing; earlier research batches also included other categories, so tap <b>All</b> or another category chip to see those, while new batches are clothing-only. These are legitimate, original or unbranded products researched from manufacturer, retailer and review sources. They are <b>not</b> QC-photo listings, and no QC photographs or ratings are claimed for them.</p>
     <div class="qnotice"><b>Quality evidence:</b> A = independently verified · B = partially supported · C = seller-provided · D = no evidence found. Prices and availability were recorded on ${escapeHtml(dates)} and may have changed — confirm on the product page before buying. Converted prices use your approximate Settings rates; the original price is shown alongside.</div>
     <div class="qtoolbar qdiscovery-toolbar">
       <label class="qsr-only" for="qdiscovery-search">Search researched products</label>
@@ -946,6 +957,7 @@
     renderDiscovery,
     loadDiscovery,
     discoveryState,
+    DISCOVERY_DEFAULT_CATEGORY,
     normalizeShelfName,
     prefillFromProduct,
     getCalculation: () => storageRead('shipping-calculation', {}),

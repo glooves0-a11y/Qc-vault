@@ -327,4 +327,16 @@ test('Discovery page is wired separately from the QC catalogue', () => {
     'discovery-category', 'discovery-more', 'Evidence', 'not</b> QC-photo listings']) {
     assert.ok(enhancements.includes(marker), `enhancements missing ${marker}`);
   }
+  // Clothing-first: Discovery defaults to Clothing, copy is honest about
+  // earlier mixed batches, and counts are computed, not hardcoded.
+  assert.ok(enhancements.includes("DISCOVERY_DEFAULT_CATEGORY = 'Clothing'"),
+    'Discovery default category is not Clothing');
+  assert.ok(enhancements.includes('category: DISCOVERY_DEFAULT_CATEGORY'),
+    'Discovery state does not default to the clothing category');
+  assert.ok(enhancements.includes('Clothing first:'),
+    'Discovery intro does not lead with clothing');
+  assert.ok(enhancements.includes('new batches are clothing-only'),
+    'Discovery intro missing clothing-only batches note');
+  assert.ok(indexHtml.includes('Discovery — researched clothing'),
+    'home Discovery teaser does not lead with clothing');
 });
