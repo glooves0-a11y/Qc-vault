@@ -1,7 +1,7 @@
 {
   "name": "QC Vault",
   "short_name": "QC Vault",
-  "description": "Product discovery and QC evidence organiser",
+  "description": "Product discovery, seller directory and QC evidence organiser for Taobao, Weidian and 1688 listings.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
@@ -14,5 +14,10 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
+  ],
+  "lang": "en",
+  "categories": [
+    "shopping",
+    "utilities"
   ]
 }

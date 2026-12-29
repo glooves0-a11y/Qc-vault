@@ -3,7 +3,7 @@
 Independent product discovery and QC evidence organiser for Weidian, Taobao
 and 1688 listings: search the catalogue, inspect QC photo references, save a
 shortlist, import spreadsheets, check marketplace links with QC Finder,
-estimate shipping, and (optionally) search live QC records via Qualit.ly.
+estimate shipping, browse a 300-seller directory (Taobao/Weidian/1688, checked Dec 2026, store-chat contact only — no emails), and (optionally) search live QC records via Qualit.ly.
 
 Live site: https://qc-vault.pages.dev/qc-vault
 

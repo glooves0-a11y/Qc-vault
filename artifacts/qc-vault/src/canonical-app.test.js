@@ -158,7 +158,7 @@ test('settings icon is a gear, not a sun/brightness icon', () => {
 
 test('home shelves deduplicate products across sections', () => {
   assert.match(indexHtml, /seenShelfIds/);
-  assert.equal(indexHtml.split('takeDistinct(').length - 1, 4); // 4 shelves
+  assert.equal(indexHtml.split('takeDistinct(').length - 1, 5); // 5 shelves incl. Recently viewed
   assert.match(indexHtml, /takeDistinctShelfItems/);
 });
 
@@ -214,4 +214,31 @@ test('home shelves dedupe by normalized name and image, not only id', () => {
   // recommendation pool is wide enough to backfill after dedupe.
   assert.match(indexHtml, /seenShelfIds\.has\('name:'\+n\)/);
   assert.match(indexHtml, /\{limit:120\}/);
+});
+
+test('sellers page lazy-loads the 300-seller directory with filters and disclaimer', () => {
+  assert.match(indexHtml, /fetch\('\/sellers\.json'/);
+  assert.match(indexHtml, /qsellers-search/);
+  assert.match(indexHtml, /qsellers-platform/);
+  assert.match(indexHtml, /qsellers-category/);
+  assert.match(indexHtml, /qsellers-sort/);
+  assert.match(indexHtml, /sellers-more/);
+  assert.match(indexHtml, /confirm in store chat before paying/i);
+  assert.match(indexHtml, /no email addresses are listed/i);
+  assert.ok(existsSync(path.join(appRoot, 'public/sellers.json')));
+});
+
+test('catalogue, product and guide quality wiring is present', () => {
+  assert.match(indexHtml, /Most QC references/);
+  assert.match(indexHtml, /qcat-chips/);
+  assert.match(indexHtml, /No products match these filters/);
+  assert.match(indexHtml, /qbreadcrumbs/);
+  assert.match(indexHtml, /Related products/);
+  assert.match(indexHtml, /share-product/);
+  assert.match(indexHtml, /watch-product/);
+  assert.match(indexHtml, /Recently viewed/);
+  assert.match(indexHtml, /data-saved-badge/);
+  assert.match(indexHtml, /Frequently asked questions/);
+  assert.match(indexHtml, /QC checklist/);
+  assert.ok(existsSync(path.join(appRoot, 'public/sitemap.xml')));
 });
