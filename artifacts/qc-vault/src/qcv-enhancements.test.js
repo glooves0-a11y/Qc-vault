@@ -212,3 +212,25 @@ test('takeDistinctShelfItems never repeats products across shelves', () => {
     [9, 7],
   );
 });
+
+test('takeDistinctShelfItems dedupes by normalized name and image, within and across shelves', () => {
+  const seen = new Set();
+  const pool = [
+    { id: 416, name: 'Nike Elite Backpack Black/White', img: 'https://img.example/a.webp' },
+    { id: 417, name: 'Nike Elite Backpack Black/White', img: 'https://img.example/b.webp' },
+    { id: 418, name: 'nike elite backpack  black-white!', img: 'https://img.example/c.webp' },
+    { id: 419, name: 'Polo Ralph Lauren Puffer Jacket Classic Fit', img: 'https://img.example/d.webp' },
+    { id: 420, name: 'Different Name Same Photo', img: 'https://img.example/d.webp?v=2' },
+    { id: 421, name: 'Polo Ralph Lauren Puffer Jacket Classic Fit', img: 'https://img.example/e.webp' },
+    { id: 422, name: 'Cuban Link Bracelet', img: 'https://img.example/f.webp' },
+  ];
+  // Within one shelf: same-name records and same-image records are skipped,
+  // and the shelf backfills from later distinct records.
+  assert.deepEqual(
+    qcv.takeDistinctShelfItems(pool, seen, 3).map((p) => p.id),
+    [416, 419, 422],
+  );
+  // Across shelves sharing the seen set: nothing repeats by id, name, or image.
+  assert.deepEqual(qcv.takeDistinctShelfItems(pool, seen, 3), []);
+  assert.equal(qcv.normalizeShelfName('  Café  Hoodie — Black/White '), 'cafe hoodie black white');
+});

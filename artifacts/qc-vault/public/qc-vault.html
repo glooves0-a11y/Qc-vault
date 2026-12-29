@@ -838,6 +838,50 @@ body {
   #qcv-functional .qcard:hover, #qcv-functional .qchip:hover { transform: none; }
   .qcv-sidebar, #qcv-functional { transition: none !important; }
 }
+
+/* ===== Final live-check fixes ===== */
+/* Active nav items keep white text/icons on hover/focus. The base
+   `#qcv-functional button:hover` ink rule outranks `.qcv-sidebtn.active`,
+   so these rules are scoped under #qcv-functional to win. */
+#qcv-functional .qcv-sidebtn.active:hover,
+#qcv-functional .qcv-sidebtn.active:focus,
+#qcv-functional .qcv-sidebtn.active:focus-visible {
+  background: linear-gradient(180deg, #2b2b2b, #111) !important;
+  color: #fff !important;
+}
+#qcv-functional .qcv-sidebtn.active:hover .qcv-sidelabel,
+#qcv-functional .qcv-sidebtn.active:focus .qcv-sidelabel,
+#qcv-functional .qcv-sidebtn.active:focus-visible .qcv-sidelabel { color: #fff !important; }
+#qcv-functional .qcv-sidebtn.active:hover .qcv-sideicon svg,
+#qcv-functional .qcv-sidebtn.active:focus .qcv-sideicon svg,
+#qcv-functional .qcv-sidebtn.active:focus-visible .qcv-sideicon svg { stroke: #fff !important; }
+#qcv-functional .qmobile button.active:hover,
+#qcv-functional .qmobile button.active:focus,
+#qcv-functional .qmobile button.active:focus-visible {
+  background: #fff !important; color: #111 !important;
+}
+#qcv-functional .qnav button.active:hover,
+#qcv-functional .qnav button.active:focus,
+#qcv-functional .qnav button.active:focus-visible {
+  background: #fff !important; color: #111 !important; border-color: #111 !important;
+}
+#qcv-functional .qbtn.primary:hover,
+#qcv-functional .qbtn.primary:focus-visible { color: #fff !important; }
+
+/* Compact desktop sidebar so main nav + Explore (collapsed) + Tools and
+   the pinned footer fit a ~1280x800 viewport without internal scrolling.
+   Arithmetic at 800px height: sidebar padding 10+8, brand ~30
+   (19px/1.15 + 8px), sidenav 20 rows x 29px + 2 section labels ~46px,
+   footer 5 margin + 7 padding + 1 border + 3 rows x 29px = ~774px total.
+   Expanded Explore (5 extra rows) may scroll, which is acceptable. */
+@media (min-width: 1100px) {
+  .qcv-sidebar { padding: 10px 12px 8px; }
+  .qcv-sidebrand { padding: 0 10px 8px; font-size: 19px; line-height: 1.15; }
+  .qcv-sidenav { gap: 0; }
+  .qcv-navlabel { padding: 7px 10px 3px; line-height: 1.2; }
+  .qcv-sidebtn { min-height: 29px; padding: 4px 10px; font-size: 13px; }
+  .qcv-sidefoot { margin-top: 5px; padding-top: 7px; gap: 0; }
+}
 </style>
 </head>
 <body>
@@ -1153,7 +1197,7 @@ function renderHome(){
   const all=productsNow().filter(p=>!p.demo);
   const popularity=p=>Number(p.pop)||0;
   const seenShelfIds=new Set();
-  const takeDistinct=(items,limit)=>window.QCVEnhancements&&window.QCVEnhancements.takeDistinctShelfItems?window.QCVEnhancements.takeDistinctShelfItems(items,seenShelfIds,limit):items.filter(p=>{const k=String(p.id);if(seenShelfIds.has(k))return false;seenShelfIds.add(k);return true}).slice(0,limit);
+  const takeDistinct=(items,limit)=>window.QCVEnhancements&&window.QCVEnhancements.takeDistinctShelfItems?window.QCVEnhancements.takeDistinctShelfItems(items,seenShelfIds,limit):items.filter(p=>{const k=String(p.id),n=String(p.name||p.title||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),g=String(p.img||p.image||'').toLowerCase().split(/[?#]/)[0];if(seenShelfIds.has(k)||(n&&seenShelfIds.has('name:'+n))||(g&&seenShelfIds.has('img:'+g)))return false;seenShelfIds.add(k);if(n)seenShelfIds.add('name:'+n);if(g)seenShelfIds.add('img:'+g);return true}).slice(0,limit);
   const trending=takeDistinct(all.filter(p=>popularity(p)>=75||(Array.isArray(p.tags)&&p.tags.includes('trending'))).sort((a,b)=>popularity(b)-popularity(a)),10);
   const qcAll=all.filter(p=>Number(p.qc)>0||(qcPhotos[p.id]||[]).length>0);const qcItems=takeDistinct(qcAll.slice().sort((a,b)=>(Number(b.qc)||0)-(Number(a.qc)||0)||popularity(b)-popularity(a)),10);
   const latest=takeDistinct(all.slice().sort((a,b)=>String(b.id).localeCompare(String(a.id),undefined,{numeric:true})),10);
@@ -1162,7 +1206,7 @@ function renderHome(){
   const savedProducts=all.filter(p=>saved2.includes(String(p.id)));
   const recommendationProfile={categories:[...new Set(savedProducts.map(p=>p.cat).filter(Boolean))],brands:[...new Set(savedProducts.map(p=>p.brand).filter(Boolean))],styles:[...new Set(savedProducts.flatMap(p=>Array.isArray(p.styles)?p.styles:[]))],savedProductIds:saved2,likedProductIds:saved2,dismissedProductIds:get('dismissed',[])};
   const recommendationInput=all.map(p=>({...p,id:String(p.id),category:p.cat||'',qcCount:(qcPhotos[p.id]||[]).length,qcSourceCount:Math.max(0,Number(p.qcSourceCount)||0),views:Math.max(0,Number(p.pop)||0)}));
-  const recommendedPool=typeof window.QCVRankRecommendations==='function'?window.QCVRankRecommendations(recommendationInput,recommendationProfile,{limit:60}):all.slice().sort((a,b)=>popularity(b)-popularity(a));const recommended=takeDistinct(recommendedPool.map(r=>all.find(p=>String(p.id)===String(r.id))||r),8);
+  const recommendedPool=typeof window.QCVRankRecommendations==='function'?window.QCVRankRecommendations(recommendationInput,recommendationProfile,{limit:120}):all.slice().sort((a,b)=>popularity(b)-popularity(a));const recommended=takeDistinct(recommendedPool.map(r=>all.find(p=>String(p.id)===String(r.id))||r),8);
   target.innerHTML=header('home',
    '<div class="qnotice"><b>How QC Vault works:</b> search the catalogue, open a product to check its source link and any QC photo references, then save it or estimate shipping. <b>About this catalogue:</b> 12 records are sample examples (labelled SAMPLE DATA). The rest are unverified listings copied from public QC index pages — prices and QC counts are snapshots from those sources, not guarantees of stock, quality or authenticity. Always inspect the actual photos and seller listing before buying.</div>'+
    '<div class="qstats"><div class="qstat"><b>'+all.length+'</b><span>Catalogue records</span></div><div class="qstat"><b>'+qcAll.length+'</b><span>With QC references</span></div><div class="qstat"><b>'+savedCount+'</b><span>Saved products</span></div><div class="qstat"><b>'+all.filter(p=>Array.isArray(p.tags)&&p.tags.includes("qcradar")).length+'</b><span>QCRadar indexed</span></div></div>'+

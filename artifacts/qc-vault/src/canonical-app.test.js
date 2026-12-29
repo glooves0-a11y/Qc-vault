@@ -175,3 +175,43 @@ test('sidebar labels have room and the footer is pinned', () => {
   assert.match(indexHtml, /\.qcv-sidefoot \{ flex: none;/);
   assert.match(indexHtml, /\.qcv-sidenav \{[^}]*overflow-y: auto/);
 });
+
+test('active nav items keep readable text on hover and focus', () => {
+  // The base `#qcv-functional button:hover` ink rule must be outranked for
+  // active sidebar items (white label on the black pill), mobile nav, and
+  // pill nav.
+  assert.match(indexHtml, /#qcv-functional \.qcv-sidebtn\.active:hover,/);
+  assert.match(indexHtml, /#qcv-functional \.qcv-sidebtn\.active:focus-visible \{\n  background: linear-gradient\(180deg, #2b2b2b, #111\) !important;\n  color: #fff !important;/);
+  assert.match(indexHtml, /\.qcv-sidebtn\.active:hover \.qcv-sidelabel/);
+  assert.match(indexHtml, /\.qcv-sidebtn\.active:hover \.qcv-sideicon svg/);
+  assert.match(indexHtml, /#qcv-functional \.qmobile button\.active:hover,/);
+  assert.match(indexHtml, /#qcv-functional \.qnav button\.active:hover,/);
+});
+
+test('compact desktop sidebar fits main nav, Explore, Tools and footer at 800px height', () => {
+  const theme = read('src/qc-vault-theme.css');
+  const compact = theme.slice(theme.indexOf('Compact desktop sidebar'));
+  assert.match(compact, /@media \(min-width: 1100px\)/);
+  const px = (re) => Number(compact.match(re)[1]);
+  const sidebarPad = px(/\.qcv-sidebar \{ padding: (\d+)px 12px (\d+)px/) ;
+  const sidebarPadBottom = Number(compact.match(/\.qcv-sidebar \{ padding: \d+px 12px (\d+)px/)[1]);
+  const brand = 19 * 1.15 + px(/\.qcv-sidebrand \{ padding: 0 10px (\d+)px/);
+  const row = px(/\.qcv-sidebtn \{ min-height: (\d+)px/);
+  const label = 11 * 1.2 + 7 + 3;
+  const foot = px(/\.qcv-sidefoot \{ margin-top: (\d+)px/) + 7 + 1 + 3 * row;
+  // Collapsed Explore: 9 main + 6 categories + Show more + 4 tools = 20 rows,
+  // plus Explore and Tools section labels.
+  const total = sidebarPad + sidebarPadBottom + brand + 20 * row + 2 * label + foot;
+  assert.ok(total <= 800, `compact sidebar needs ${total.toFixed(1)}px, over an 800px viewport`);
+});
+
+test('home shelves dedupe by normalized name and image, not only id', () => {
+  const enhancements = read('src/qcv-enhancements.js');
+  assert.match(enhancements, /normalizeShelfName/);
+  assert.match(enhancements, /seen\.has\(`name:\$\{nameKey\}`\)/);
+  assert.match(enhancements, /seen\.has\(`img:\$\{imageKey\}`\)/);
+  // Fallback path in the canonical app dedupes the same way, and the
+  // recommendation pool is wide enough to backfill after dedupe.
+  assert.match(indexHtml, /seenShelfIds\.has\('name:'\+n\)/);
+  assert.match(indexHtml, /\{limit:120\}/);
+});

@@ -57,19 +57,42 @@
     ['yoybuy', 'Yoybuy', 0, 0, 18, 9, 0],
     ['zentbuy', 'ZentBuy', 0, 0, 15, 7.5, 0],
   ];
-  // Take up to `limit` items whose ids are not in `seenIds`, recording the
-  // taken ids so home shelves never repeat the same product. Order is the
-  // caller's (already sorted) order; shelves only backfill with repeats if
-  // the caller passes a pool that is already exhausted, which home avoids
-  // by passing full sorted pools.
-  const takeDistinctShelfItems = (items, seenIds, limit) => {
+  // Catalogue records are not unique products: the same item appears as
+  // several records (different ids/prices) with identical or near-identical
+  // names, and sometimes the same image. Shelves therefore dedupe on id,
+  // normalized name, and image — within a shelf and across shelves sharing
+  // one `seen` set.
+  const normalizeShelfName = (value) =>
+    String(value ?? '')
+      .normalize('NFKD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .replace(/&/g, ' and ')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim()
+      .replace(/\s+/g, ' ');
+  const normalizeShelfImage = (value) =>
+    String(value ?? '').trim().toLowerCase().split(/[?#]/)[0];
+  // Take up to `limit` items not already in `seen`, recording the taken
+  // items' id/name/image keys so home shelves never repeat the same
+  // product. Order is the caller's (already sorted) order; shelves only
+  // backfill with repeats if the caller passes a pool that is already
+  // exhausted, which home avoids by passing full sorted pools.
+  const takeDistinctShelfItems = (items, seen, limit) => {
     const out = [];
     for (const item of Array.isArray(items) ? items : []) {
       if (out.length >= limit) break;
       if (!item || item.id === undefined || item.id === null) continue;
-      const key = String(item.id);
-      if (seenIds.has(key)) continue;
-      seenIds.add(key);
+      const idKey = String(item.id);
+      const nameKey = normalizeShelfName(item.name || item.title);
+      const imageKey = normalizeShelfImage(item.img || item.image || item.imageUrl);
+      if (seen.has(idKey) || seen.has(`id:${idKey}`)) continue;
+      if (nameKey && seen.has(`name:${nameKey}`)) continue;
+      if (imageKey && seen.has(`img:${imageKey}`)) continue;
+      seen.add(idKey);
+      seen.add(`id:${idKey}`);
+      if (nameKey) seen.add(`name:${nameKey}`);
+      if (imageKey) seen.add(`img:${imageKey}`);
       out.push(item);
     }
     return out;
@@ -679,6 +702,7 @@
     renderShipping,
     renderStoredCalculation,
     takeDistinctShelfItems,
+    normalizeShelfName,
     prefillFromProduct,
     getCalculation: () => storageRead('shipping-calculation', {}),
   };
