@@ -54,8 +54,9 @@ and fails if the copies drift apart.
 
 ## Catalogue honesty
 
-- 12 records are labelled **SAMPLE DATA** examples.
-- The remaining records are unverified listings copied from public QC index
+- The 12 sample/demo records with no QC references were removed on
+  2026-12-29; every built-in record now has QC references (191 records).
+- The records are unverified listings copied from public QC index
   pages (ImgQC / QCRadar / doppel-fit.cn snapshots). Prices and QC counts are
   source snapshots, not guarantees of stock, quality or authenticity.
 - Saved items, imports, outfits, watchlists, preferences and shipping
@@ -88,3 +89,22 @@ node --test src/*.test.js
   hosted by Pages and not required for the static site or the Pages Function.
 - `CLOUDFLARE-MIGRATION.md`, `IMPLEMENTATION-STATUS.md`,
   `QUALITLY-CONNECTION.md` — deployment and status notes.
+
+## Discovery (researched products)
+
+The Discovery page (`#/discovery`) lists researched legitimate, original and
+unbranded products with a quality-evidence classification (A independently
+verified, B partially supported, C seller-provided, D no evidence). It is
+separate from the QC-photo catalogue and claims no QC photographs or ratings.
+Data lazy-loads from `artifacts/qc-vault/public/discovery.json`.
+
+To add a new research batch: merge it into the research dataset
+(`~/workspace/qc-vault-products/products.json`), then regenerate the site
+asset and commit it:
+
+```sh
+node scripts/build-discovery.mjs
+```
+
+The page count is read from the generated asset, so it stays honest as the
+dataset grows toward 10,000 records.
