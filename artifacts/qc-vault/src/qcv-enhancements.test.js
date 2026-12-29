@@ -240,58 +240,11 @@ test('seller directory helpers are removed with the sellers page', () => {
   assert.equal(qcv.sellerCategoryList, undefined);
 });
 
-test('filterDiscovery searches, filters by category/quality and sorts by converted price', () => {
-  const products = [
-    { product_id: 'QCV-1', product_name: 'Beta Jacket', manufacturer: 'Acme', category: 'Clothing', quality_classification: 'A', price: 100, currency: 'USD' },
-    { product_id: 'QCV-2', product_name: 'Alpha Shoes', manufacturer: 'Beta Co', category: 'Footwear', quality_classification: 'B', price: 50, currency: 'GBP' },
-    { product_id: 'QCV-3', product_name: 'Gamma Hat', manufacturer: 'Acme', category: 'Clothing', quality_classification: 'C', price: null, currency: '' },
-    { product_id: 'QCV-4', product_name: 'Delta Bag', manufacturer: 'Delta', category: 'Accessories', quality_classification: 'B', price: 10, currency: 'XXX' },
-  ];
-  const prefs = { currency: 'GBP', legacyCurrency: 'USD', fxRates: {}, fxDefaults: {} };
-  assert.deepEqual(qcv.filterDiscovery(products, {}, prefs).map((p) => p.product_id),
-    ['QCV-2', 'QCV-1', 'QCV-4', 'QCV-3']); // name sort
-  assert.deepEqual(qcv.filterDiscovery(products, { query: 'acme' }, prefs).map((p) => p.product_id),
-    ['QCV-1', 'QCV-3']);
-  assert.deepEqual(qcv.filterDiscovery(products, { category: 'Clothing', quality: 'A' }, prefs)
-    .map((p) => p.product_id), ['QCV-1']);
-  // Converted to GBP: £50 shoes vs $100 jacket (£79); unconvertible/no price last.
-  assert.deepEqual(qcv.filterDiscovery(products, { sort: 'price-low' }, prefs).map((p) => p.product_id),
-    ['QCV-2', 'QCV-1', 'QCV-4', 'QCV-3']);
-  assert.deepEqual(qcv.filterDiscovery(products, { sort: 'price-high' }, prefs).map((p) => p.product_id),
-    ['QCV-1', 'QCV-2', 'QCV-4', 'QCV-3']);
-  assert.deepEqual(qcv.discoveryCategories(products),
-    [['Clothing', 2], ['Accessories', 1], ['Footwear', 1]]);
-});
-
-test('Discovery opens on Clothing with honest computed counts', () => {
-  assert.equal(qcv.DISCOVERY_DEFAULT_CATEGORY, 'Clothing');
-  assert.equal(qcv.discoveryState.category, 'Clothing',
-    'Discovery must default to Clothing on first open');
-  const products = [
-    { product_id: 'QCV-1', product_name: 'Beta Jacket', manufacturer: 'Acme', category: 'Clothing', quality_classification: 'A', price: 100, currency: 'USD' },
-    { product_id: 'QCV-2', product_name: 'Alpha Shoes', manufacturer: 'Beta Co', category: 'Footwear', quality_classification: 'B', price: 50, currency: 'GBP' },
-    { product_id: 'QCV-3', product_name: 'Gamma Hat', manufacturer: 'Acme', category: 'Clothing', quality_classification: 'C', price: null, currency: '' },
-  ];
-  const previous = { ...qcv.discoveryState };
-  try {
-    Object.assign(qcv.discoveryState, {
-      status: 'ready', products, target: 10000, researchDates: ['2026-12-29'],
-      query: '', category: qcv.DISCOVERY_DEFAULT_CATEGORY, quality: 'All', sort: 'name', shown: 48,
-    });
-    const html = qcv.renderDiscovery();
-    // Counts computed from data: 2 clothing of 3 total.
-    assert.match(html, /Clothing first:<\/b> 2 clothing products, from 3 researched products in total/);
-    assert.match(html, /earlier research batches also included other categories/i);
-    assert.match(html, /new batches are clothing-only/i);
-    // Clothing chip active, All chip still available with total count.
-    assert.match(html, /class="qchip active" data-action="discovery-category" data-cat="Clothing" aria-pressed="true">Clothing \(2\)/);
-    assert.match(html, /data-cat="All" aria-pressed="false">All \(3\)/);
-    // Default filter shows only clothing.
-    assert.deepEqual(
-      qcv.filterDiscovery(products, qcv.discoveryState).map((p) => p.product_id),
-      ['QCV-1', 'QCV-3'],
-    );
-  } finally {
-    Object.assign(qcv.discoveryState, previous);
-  }
+test('discovery helpers are removed with the Discovery section', () => {
+  assert.equal(qcv.filterDiscovery, undefined);
+  assert.equal(qcv.discoveryCategories, undefined);
+  assert.equal(qcv.renderDiscovery, undefined);
+  assert.equal(qcv.loadDiscovery, undefined);
+  assert.equal(qcv.discoveryState, undefined);
+  assert.equal(qcv.DISCOVERY_DEFAULT_CATEGORY, undefined);
 });

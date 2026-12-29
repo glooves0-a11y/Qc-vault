@@ -800,13 +800,3 @@ body {
 #qcv-functional kbd{border:1px solid rgba(17,17,17,.25);border-bottom-width:2px;border-radius:6px;padding:1px 6px;font-family:inherit;background:rgba(255,255,255,.7)}
 #qcv-functional .qcv-saved-badge{margin-left:auto}
 #qcv-functional .qphoto img{aspect-ratio:1/1}
-/* Discovery: researched legitimate products, separate from QC catalogue */
-#qcv-functional .qdiscovery-toolbar{flex-wrap:wrap;gap:8px}
-#qcv-functional .qdiscovery-toolbar input[type="search"]{flex:1 1 220px;min-height:40px}
-#qcv-functional .qdiscovery-toolbar select{min-height:40px}
-#qcv-functional .qdiscovery-meta{color:var(--muted);font-size:11.5px;line-height:1.5;margin-top:4px}
-#qcv-functional .qdiscovery-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px}
-#qcv-functional .qdiscovery-links a{color:var(--text);font-weight:700}
-#qcv-functional .qdiscovery-badge{position:static;display:inline-block}
-#qcv-functional .qdiscovery-teaser{margin:18px 0}
-@media (max-width:700px){#qcv-functional .qdiscovery-toolbar input[type="search"],#qcv-functional .qdiscovery-toolbar select{width:100%}}

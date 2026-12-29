@@ -542,202 +542,6 @@
   };
 
 
-  // ---- Discovery: researched legitimate products (separate from the
-  // QC-reference catalogue). Data lazy-loads from /discovery.json, generated
-  // by scripts/build-discovery.mjs from the research dataset.
-  const DISCOVERY_PAGE_SIZE = 48;
-  // Clothing is the focus: Discovery opens on Clothing, and the user can
-  // still tap All or any other category chip.
-  const DISCOVERY_DEFAULT_CATEGORY = 'Clothing';
-  const DISCOVERY_QUALITY = {
-    A: 'Independently verified',
-    B: 'Partially supported',
-    C: 'Seller-provided',
-    D: 'No evidence found',
-  };
-  const discoveryState = {
-    status: 'idle', // idle | loading | ready | error
-    products: [], target: 10000, researchDates: [],
-    query: '', category: DISCOVERY_DEFAULT_CATEGORY, quality: 'All', sort: 'name', shown: DISCOVERY_PAGE_SIZE,
-  };
-  const discoveryPriceValue = (product, preferences = getPreferences()) => {
-    const amount = Number(product?.price);
-    if (!Number.isFinite(amount) || amount <= 0 || !product?.currency) return null;
-    // Comparable value in the display currency via the existing approximate
-    // rates; currencies without a rate sort after convertible prices.
-    const converted = convertAmount(amount, product.currency, preferences.currency, preferences.fxRates, preferences);
-    return converted === null ? null : converted;
-  };
-  const filterDiscovery = (products, filters = {}, preferences = getPreferences()) => {
-    const query = String(filters.query || '').trim().toLowerCase();
-    const category = filters.category || 'All';
-    const quality = filters.quality || 'All';
-    const sort = filters.sort || 'name';
-    const out = (Array.isArray(products) ? products : []).filter((product) => {
-      if (category !== 'All' && product.category !== category) return false;
-      if (quality !== 'All' && product.quality_classification !== quality) return false;
-      if (query) {
-        const haystack = [product.product_name, product.manufacturer, product.category,
-          product.subcategory, product.product_type, product.model]
-          .join(' ').toLowerCase();
-        if (!haystack.includes(query)) return false;
-      }
-      return true;
-    });
-    if (sort === 'price-low' || sort === 'price-high') {
-      const dir = sort === 'price-low' ? 1 : -1;
-      out.sort((a, b) => {
-        const av = discoveryPriceValue(a, preferences);
-        const bv = discoveryPriceValue(b, preferences);
-        if (av === null && bv === null) return String(a.product_name).localeCompare(String(b.product_name));
-        if (av === null) return 1;
-        if (bv === null) return -1;
-        return dir * (av - bv) || String(a.product_name).localeCompare(String(b.product_name));
-      });
-    } else {
-      out.sort((a, b) => String(a.product_name).localeCompare(String(b.product_name)));
-    }
-    return out;
-  };
-  const discoveryCategories = (products) => {
-    const counts = new Map();
-    for (const product of Array.isArray(products) ? products : []) {
-      if (product.category) counts.set(product.category, (counts.get(product.category) || 0) + 1);
-    }
-    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  };
-  const discoveryPriceHtml = (product) => {
-    const amount = Number(product.price);
-    if (!Number.isFinite(amount) || amount <= 0) return 'Price not recorded';
-    if (!product.currency) return `${amount.toFixed(2)} (currency not recorded)`;
-    return formatProductPrice({ price: amount, sourceAmount: amount, sourceCurrency: product.currency });
-  };
-  const discoveryCard = (product) => {
-    const quality = DISCOVERY_QUALITY[product.quality_classification] ? product.quality_classification : 'D';
-    const initial = (String(product.product_name || 'Q').trim().match(/[A-Za-z0-9]/) || ['Q'])[0].toUpperCase();
-    const image = product.main_image
-      ? `<img src="${escapeHtml(product.main_image)}" alt="${escapeHtml(product.product_name)}" width="600" height="600" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'">`
-      : '';
-    const review = product.independent_reviews
-      ? `<a href="${escapeHtml(product.independent_reviews)}" target="_blank" rel="noopener noreferrer">Independent review ↗</a>` : '';
-    const buy = product.product_url
-      ? `<a href="${escapeHtml(product.product_url)}" target="_blank" rel="noopener noreferrer">View product ↗</a>` : '';
-    return `<article class="qcard qdiscovery-card">
-      <div class="qphoto"><span class="qimg-fallback" aria-hidden="true"><span class="qimg-initial">${escapeHtml(initial)}</span><small>No image available</small><small class="qimg-cat">${escapeHtml(product.category || 'Discovery')}</small></span>${image}<span class="qbadge" title="Quality evidence ${quality}: ${DISCOVERY_QUALITY[quality]}">Evidence ${quality}</span></div>
-      <div class="qcardbody">
-        <div class="qprice">${escapeHtml(discoveryPriceHtml(product))}</div>
-        <h3><button type="button" class="qcard-title" data-action="discovery-detail" data-id="${escapeHtml(product.product_id)}">${escapeHtml(product.product_name)}</button></h3>
-        <div class="qdiscovery-meta">${escapeHtml(product.manufacturer || 'Manufacturer not recorded')}${product.category ? ` · ${escapeHtml(product.category)}` : ''}${product.subcategory ? ` / ${escapeHtml(product.subcategory)}` : ''}</div>
-        <div class="qdiscovery-meta">Source reliability: ${escapeHtml(product.source_reliability || 'not recorded')}${product.availability ? ` · ${escapeHtml(product.availability)}` : ''}</div>
-        <div class="qdiscovery-links">${buy}${review}<button type="button" class="qcv-inline-link" data-action="discovery-detail" data-id="${escapeHtml(product.product_id)}">Details</button></div>
-      </div></article>`;
-  };
-  const renderDiscoveryResults = () => {
-    const host = document.getElementById('qdiscovery-results');
-    const count = document.getElementById('qdiscovery-count');
-    if (!host) return;
-    const filtered = filterDiscovery(discoveryState.products, discoveryState);
-    const visible = filtered.slice(0, discoveryState.shown);
-    if (count) count.textContent = `${filtered.length} of ${discoveryState.products.length} researched products`;
-    host.innerHTML = filtered.length
-      ? `<div class="qgrid">${visible.map(discoveryCard).join('')}</div>` +
-        (filtered.length > visible.length
-          ? `<div class="qtoolbar"><button type="button" class="qbtn primary" data-action="discovery-more">Show more (${filtered.length - visible.length} remaining)</button></div>` : '')
-      : `<div class="qempty" role="status"><b>No researched products match these filters.</b><br>Try a broader search or clear the category/quality filters.<br><button type="button" class="qbtn primary" data-action="discovery-clear">Clear filters</button></div>`;
-  };
-  const renderDiscovery = () => {
-    const dates = discoveryState.researchDates.length ? discoveryState.researchDates.join(', ') : 'the research date shown on each record';
-    if (discoveryState.status === 'loading' || discoveryState.status === 'idle') {
-      return `<p>Loading researched products…</p><div class="qempty" role="status">Fetching the Discovery dataset. This only happens when you open this page.</div>`;
-    }
-    if (discoveryState.status === 'error') {
-      return `<div class="qempty" role="alert"><b>Discovery products could not load.</b><br>You may be offline, or the dataset file is unavailable. The QC catalogue still works.<br><button type="button" class="qbtn primary" data-action="discovery-retry">Retry</button></div>`;
-    }
-    if (!discoveryState.products.length) {
-      return `<div class="qempty" role="status"><b>No researched products yet.</b><br>Discovery records will appear here as research batches are added.</div>`;
-    }
-    const categories = discoveryCategories(discoveryState.products);
-    // Clothing chip first (after All); counts are computed from the loaded
-    // data so they can never go stale as new batches are added.
-    const clothingCount = categories.find(([name]) => name === DISCOVERY_DEFAULT_CATEGORY)?.[1] || 0;
-    const orderedCategories = [
-      ...categories.filter(([name]) => name === DISCOVERY_DEFAULT_CATEGORY),
-      ...categories.filter(([name]) => name !== DISCOVERY_DEFAULT_CATEGORY),
-    ];
-    const chips = [['All', discoveryState.products.length], ...orderedCategories]
-      .map(([name, n]) => `<button type="button" class="qchip${discoveryState.category === name ? ' active' : ''}" data-action="discovery-category" data-cat="${escapeHtml(name)}" aria-pressed="${discoveryState.category === name}">${escapeHtml(name)} (${n})</button>`).join('');
-    const qualityOptions = ['All', 'A', 'B', 'C', 'D']
-      .map((q) => `<option value="${q}"${discoveryState.quality === q ? ' selected' : ''}>${q === 'All' ? 'All evidence levels' : `${q} — ${DISCOVERY_QUALITY[q]}`}</option>`).join('');
-    return `<p><b>Clothing first:</b> ${clothingCount.toLocaleString()} clothing products, from ${discoveryState.products.length.toLocaleString()} researched products in total — growing toward ${discoveryState.target.toLocaleString()}. Discovery opens on Clothing; earlier research batches also included other categories, so tap <b>All</b> or another category chip to see those, while new batches are clothing-only. These are legitimate, original or unbranded products researched from manufacturer, retailer and review sources. They are <b>not</b> QC-photo listings, and no QC photographs or ratings are claimed for them.</p>
-    <div class="qnotice"><b>Quality evidence:</b> A = independently verified · B = partially supported · C = seller-provided · D = no evidence found. Prices and availability were recorded on ${escapeHtml(dates)} and may have changed — confirm on the product page before buying. Converted prices use your approximate Settings rates; the original price is shown alongside.</div>
-    <div class="qtoolbar qdiscovery-toolbar">
-      <label class="qsr-only" for="qdiscovery-search">Search researched products</label>
-      <input id="qdiscovery-search" type="search" placeholder="Search name, manufacturer or category" value="${escapeHtml(discoveryState.query)}">
-      <label class="qsr-only" for="qdiscovery-quality">Filter by quality evidence</label>
-      <select id="qdiscovery-quality">${qualityOptions}</select>
-      <label class="qsr-only" for="qdiscovery-sort">Sort researched products</label>
-      <select id="qdiscovery-sort">
-        <option value="name"${discoveryState.sort === 'name' ? ' selected' : ''}>Sort: name</option>
-        <option value="price-low"${discoveryState.sort === 'price-low' ? ' selected' : ''}>Price: low to high (converted)</option>
-        <option value="price-high"${discoveryState.sort === 'price-high' ? ' selected' : ''}>Price: high to low (converted)</option>
-      </select>
-    </div>
-    <div class="qchips-row" role="group" aria-label="Filter by category">${chips}</div>
-    <div class="qmeta"><span id="qdiscovery-count" aria-live="polite"></span><span>Evidence level is about sources, not a product rating.</span></div>
-    <div id="qdiscovery-results"></div>`;
-  };
-  const paintDiscovery = () => {
-    const page = document.querySelector('[data-page="discovery"]');
-    if (!page) return;
-    const title = page.querySelector('.qdiscovery-body');
-    if (title) title.innerHTML = renderDiscovery();
-    if (discoveryState.status === 'ready') renderDiscoveryResults();
-  };
-  const loadDiscovery = async (force = false) => {
-    if (discoveryState.status === 'loading') return;
-    if (discoveryState.status === 'ready' && !force) { paintDiscovery(); return; }
-    discoveryState.status = 'loading';
-    paintDiscovery();
-    try {
-      const response = await fetch('/discovery.json', { headers: { accept: 'application/json' } });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = await response.json();
-      const products = Array.isArray(data) ? data : data.products;
-      if (!Array.isArray(products)) throw new Error('Unexpected discovery data');
-      discoveryState.products = products;
-      discoveryState.target = Number(data.target) || 10000;
-      discoveryState.researchDates = Array.isArray(data.research_dates) ? data.research_dates : [];
-      discoveryState.status = 'ready';
-    } catch {
-      discoveryState.status = 'error';
-    }
-    paintDiscovery();
-  };
-  const discoveryDetailHtml = (product) => {
-    const quality = DISCOVERY_QUALITY[product.quality_classification] ? product.quality_classification : 'D';
-    const row = (label, value) => value ? `<p><b>${label}:</b> ${escapeHtml(value)}</p>` : '';
-    const link = (label, url) => url ? `<p><a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${label} ↗</a></p>` : '';
-    return `<h2>${escapeHtml(product.product_name)}</h2>
-      <p class="qdiscovery-meta">${escapeHtml(product.manufacturer || '')}${product.model ? ` · ${escapeHtml(product.model)}` : ''} · ${escapeHtml([product.category, product.subcategory, product.product_type].filter(Boolean).join(' / '))}</p>
-      <div class="qprice">${escapeHtml(discoveryPriceHtml(product))}</div>
-      <p><span class="qbadge qdiscovery-badge" title="Quality evidence ${quality}: ${DISCOVERY_QUALITY[quality]}">Evidence ${quality} — ${DISCOVERY_QUALITY[quality]}</span></p>
-      ${row('Description', product.description)}
-      ${row('Materials', product.materials)}
-      ${row('Construction', product.construction)}
-      ${row('Colours', product.colours)}
-      ${row('Sizes', product.sizes)}
-      ${row('Dimensions', product.dimensions)}
-      ${row('Availability (as researched)', product.availability)}
-      ${row('Quality evidence', product.quality_evidence)}
-      ${row('Source reliability', product.source_reliability)}
-      ${row('Verification', product.verification_status)}
-      ${row('Researched', product.research_date)}
-      ${link('View product', product.product_url)}
-      ${link('Independent review', product.independent_reviews)}
-      ${product.source_url && product.source_url !== product.product_url ? link('Research source', product.source_url) : ''}
-      ${link('Additional source', product.additional_sources)}
-      <p class="qdiscovery-meta">Researched legitimate product — not a QC-photo listing. Confirm price, stock and details on the product page before buying.</p>`;
-  };
 
   const handleAction = (event) => {
     const button = event.target.closest('[data-action]');
@@ -746,8 +550,6 @@
     if (![
       'settings-save', 'fx-pivot-save', 'fx-reset',
       'agent-rates-save', 'agent-rates-reset', 'shipping-reset',
-      'discovery-category', 'discovery-more', 'discovery-clear',
-      'discovery-retry', 'discovery-detail',
     ].includes(action)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
@@ -833,37 +635,6 @@
       toast('Agent rates reset to the preset estimate.');
       return;
     }
-    if (action === 'discovery-category') {
-      discoveryState.category = button.dataset.cat || 'All';
-      discoveryState.shown = DISCOVERY_PAGE_SIZE;
-      paintDiscovery();
-      return;
-    }
-    if (action === 'discovery-more') {
-      discoveryState.shown += DISCOVERY_PAGE_SIZE;
-      renderDiscoveryResults();
-      return;
-    }
-    if (action === 'discovery-clear') {
-      discoveryState.query = ''; discoveryState.category = 'All';
-      discoveryState.quality = 'All'; discoveryState.sort = 'name';
-      discoveryState.shown = DISCOVERY_PAGE_SIZE;
-      paintDiscovery();
-      return;
-    }
-    if (action === 'discovery-retry') { loadDiscovery(true); return; }
-    if (action === 'discovery-detail') {
-      const product = discoveryState.products.find((p) => p.product_id === button.dataset.id);
-      const content = document.getElementById('qmodalcontent');
-      const modal = document.getElementById('qmodal');
-      if (product && content && modal) {
-        content.innerHTML = discoveryDetailHtml(product);
-        modal.classList.add('open');
-        const close = modal.querySelector('.qclose');
-        if (close) close.focus();
-      }
-      return;
-    }
     if (action === 'shipping-reset') {
       storageWrite('shipping-calculation', {});
       renderShippingPage();
@@ -873,24 +644,6 @@
 
   const handleFormEvent = (event) => {
     const target = event.target;
-    if (target.id === 'qdiscovery-search') {
-      discoveryState.query = target.value;
-      discoveryState.shown = DISCOVERY_PAGE_SIZE;
-      renderDiscoveryResults();
-      return;
-    }
-    if (target.id === 'qdiscovery-quality') {
-      discoveryState.quality = target.value;
-      discoveryState.shown = DISCOVERY_PAGE_SIZE;
-      renderDiscoveryResults();
-      return;
-    }
-    if (target.id === 'qdiscovery-sort') {
-      discoveryState.sort = target.value;
-      discoveryState.shown = DISCOVERY_PAGE_SIZE;
-      renderDiscoveryResults();
-      return;
-    }
     if (target.id === 'settings-currency' || target.id === 'settings-legacy-currency') {
       const preferences = getPreferences();
       if (target.id === 'settings-currency' && CURRENCIES.includes(target.value)) {
@@ -951,13 +704,6 @@
     renderShipping,
     renderStoredCalculation,
     takeDistinctShelfItems,
-    filterDiscovery,
-    discoveryCategories,
-    discoveryPriceValue,
-    renderDiscovery,
-    loadDiscovery,
-    discoveryState,
-    DISCOVERY_DEFAULT_CATEGORY,
     normalizeShelfName,
     prefillFromProduct,
     getCalculation: () => storageRead('shipping-calculation', {}),

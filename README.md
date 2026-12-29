@@ -90,21 +90,9 @@ node --test src/*.test.js
 - `CLOUDFLARE-MIGRATION.md`, `IMPLEMENTATION-STATUS.md`,
   `QUALITLY-CONNECTION.md` — deployment and status notes.
 
-## Discovery (researched products)
+## Discovery (removed)
 
-The Discovery page (`#/discovery`) lists researched legitimate, original and
-unbranded products with a quality-evidence classification (A independently
-verified, B partially supported, C seller-provided, D no evidence). It is
-separate from the QC-photo catalogue and claims no QC photographs or ratings.
-Data lazy-loads from `artifacts/qc-vault/public/discovery.json`.
-
-To add a new research batch: merge it into the research dataset
-(`~/workspace/qc-vault-products/products.json`), then regenerate the site
-asset and commit it:
-
-```sh
-node scripts/build-discovery.mjs
-```
-
-The page count is read from the generated asset, so it stays honest as the
-dataset grows toward 10,000 records.
+The researched-products Discovery section was removed at the user's request
+(29 Dec 2026): page, nav, home teaser, `discovery.json` asset and its build
+script are gone, and `#/discovery` lands on Home. The 191-record QC
+catalogue is unchanged.
