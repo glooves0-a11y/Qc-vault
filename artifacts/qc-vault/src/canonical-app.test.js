@@ -188,6 +188,22 @@ test('active nav items keep readable text on hover and focus', () => {
   assert.match(indexHtml, /#qcv-functional \.qnav button\.active:hover,/);
 });
 
+test('active category chip and active sidebar item keep readable contrast', () => {
+  const theme = read('src/qc-vault-theme.css');
+  for (const css of [indexHtml, theme]) {
+    // Chip: black pill must beat the liquid-glass white .qchip background
+    // (!important) in normal/hover/focus, with white label.
+    assert.match(css, /#qcv-functional \.qchip\.active,\n#qcv-functional \.qchip\.active:hover,\n#qcv-functional \.qchip\.active:focus,\n#qcv-functional \.qchip\.active:focus-visible \{\n  background: linear-gradient\(180deg, #2b2b2b, #111\) !important;\n  color: #fff !important;\n  border-color: #111 !important;\n\}/);
+    // Sidebar: active item incl. bottom-pinned footer items, white
+    // label/icon on black in normal/hover/focus.
+    assert.match(css, /#qcv-functional \.qcv-sidebtn\.active,\n#qcv-functional \.qcv-sidebtn\.active:hover,/);
+    assert.match(css, /#qcv-functional \.qcv-sidebtn\.active \.qcv-sidelabel,/);
+    assert.match(css, /#qcv-functional \.qcv-sidebtn\.active \.qcv-sideicon svg,/);
+    assert.match(css, /\.qcv-sidebtn\.active:focus-visible \.qcv-sidelabel \{ color: #fff !important; \}/);
+    assert.match(css, /\.qcv-sidebtn\.active:focus-visible \.qcv-sideicon svg \{ stroke: #fff !important; \}/);
+  }
+});
+
 test('compact desktop sidebar fits main nav, Explore, Tools and footer at 800px height', () => {
   const theme = read('src/qc-vault-theme.css');
   const compact = theme.slice(theme.indexOf('Compact desktop sidebar'));
