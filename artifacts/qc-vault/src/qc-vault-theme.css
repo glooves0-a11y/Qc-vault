@@ -745,15 +745,15 @@ body {
 /* Compact desktop sidebar so main nav + Explore (collapsed) + Tools and
    the pinned footer fit a ~1280x800 viewport without internal scrolling.
    Arithmetic at 800px height: sidebar padding 10+8, brand ~30
-   (19px/1.15 + 8px), sidenav 20 rows x 29px + 2 section labels ~46px,
-   footer 5 margin + 7 padding + 1 border + 3 rows x 29px = ~774px total.
+   (19px/1.15 + 8px), sidenav 21 rows x 28px + 2 section labels ~46px,
+   footer 5 margin + 7 padding + 1 border + 3 rows x 28px = ~773px total.
    Expanded Explore (5 extra rows) may scroll, which is acceptable. */
 @media (min-width: 1100px) {
   .qcv-sidebar { padding: 10px 12px 8px; }
   .qcv-sidebrand { padding: 0 10px 8px; font-size: 19px; line-height: 1.15; }
   .qcv-sidenav { gap: 0; }
   .qcv-navlabel { padding: 7px 10px 3px; line-height: 1.2; }
-  .qcv-sidebtn { min-height: 29px; padding: 4px 10px; font-size: 13px; }
+  .qcv-sidebtn { min-height: 28px; padding: 4px 10px; font-size: 13px; }
   .qcv-sidefoot { margin-top: 5px; padding-top: 7px; gap: 0; }
 }
 
@@ -800,3 +800,13 @@ body {
 #qcv-functional kbd{border:1px solid rgba(17,17,17,.25);border-bottom-width:2px;border-radius:6px;padding:1px 6px;font-family:inherit;background:rgba(255,255,255,.7)}
 #qcv-functional .qcv-saved-badge{margin-left:auto}
 #qcv-functional .qphoto img{aspect-ratio:1/1}
+/* Discovery: researched legitimate products, separate from QC catalogue */
+#qcv-functional .qdiscovery-toolbar{flex-wrap:wrap;gap:8px}
+#qcv-functional .qdiscovery-toolbar input[type="search"]{flex:1 1 220px;min-height:40px}
+#qcv-functional .qdiscovery-toolbar select{min-height:40px}
+#qcv-functional .qdiscovery-meta{color:var(--muted);font-size:11.5px;line-height:1.5;margin-top:4px}
+#qcv-functional .qdiscovery-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12px}
+#qcv-functional .qdiscovery-links a{color:var(--text);font-weight:700}
+#qcv-functional .qdiscovery-badge{position:static;display:inline-block}
+#qcv-functional .qdiscovery-teaser{margin:18px 0}
+@media (max-width:700px){#qcv-functional .qdiscovery-toolbar input[type="search"],#qcv-functional .qdiscovery-toolbar select{width:100%}}

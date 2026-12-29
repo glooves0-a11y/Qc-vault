@@ -67,7 +67,6 @@ test('canonical app has the full feature set on both routes', () => {
     'toggle-sidebar',
     'qcv-cats-expanded',
     'data-notifications-badge',
-    'SAMPLE DATA',
     'qcv2-',
     'qcv-saved',
     'qcv-imported',
@@ -215,9 +214,9 @@ test('compact desktop sidebar fits main nav, Explore, Tools and footer at 800px 
   const row = px(/\.qcv-sidebtn \{ min-height: (\d+)px/);
   const label = 11 * 1.2 + 7 + 3;
   const foot = px(/\.qcv-sidefoot \{ margin-top: (\d+)px/) + 7 + 1 + 3 * row;
-  // Collapsed Explore: 8 main + 6 categories + Show more + 4 tools = 19 rows,
+  // Collapsed Explore: 9 main + 6 categories + Show more + 4 tools = 20 rows,
   // plus Explore and Tools section labels.
-  const total = sidebarPad + sidebarPadBottom + brand + 19 * row + 2 * label + foot;
+  const total = sidebarPad + sidebarPadBottom + brand + 20 * row + 2 * label + foot;
   assert.ok(total <= 800, `compact sidebar needs ${total.toFixed(1)}px, over an 800px viewport`);
 });
 
@@ -262,4 +261,70 @@ test('catalogue, product and guide quality wiring is present', () => {
   assert.match(indexHtml, /Frequently asked questions/);
   assert.match(indexHtml, /QC checklist/);
   assert.ok(existsSync(path.join(appRoot, 'public/sitemap.xml')));
+});
+
+test('built-in catalogue has no sample/demo products without QC', () => {
+  const lines = indexHtml.split('\n').filter((l) => l.trim().startsWith('{id:'));
+  assert.equal(lines.length, 191, 'built-in catalogue should contain 191 records');
+  for (const line of lines) {
+    assert.ok(!line.includes('demo:true'), `sample/demo record still present: ${line.slice(0, 80)}`);
+    const qc = line.match(/\bqc:(\d+(?:\.\d+)?)/);
+    assert.ok(qc && Number(qc[1]) > 0, `built-in record without QC references: ${line.slice(0, 80)}`);
+  }
+  for (const removed of [
+    'Retro runner low-top sneaker',
+    'Heavyweight washed zip hoodie',
+    'Technical shell jacket',
+    'Vintage graphic cotton tee',
+    'Everyday crossbody shoulder bag',
+    'Minimal steel bracelet watch',
+    'Mesh panel running trainer',
+    'Wireless gaming controller',
+    'Relaxed fit straight denim',
+    'Everyday fleece sweatpants',
+    'Structured baseball cap',
+    'Canvas weekend tote',
+  ]) {
+    assert.ok(!indexHtml.includes(removed), `removed sample product still present: ${removed}`);
+  }
+  assert.ok(!indexHtml.includes('12 records are sample'), 'stale sample copy remains');
+  // User data paths stay intact: imported/saved products are restored from
+  // localStorage regardless of QC count, and unknown product IDs route away.
+  assert.ok(indexHtml.includes("restoreImported(get('imported',[]))"), 'imported-product restore missing');
+  assert.ok(indexHtml.includes("toast('Product not found')"), 'removed-ID handling missing');
+});
+
+test('Discovery page is wired separately from the QC catalogue', () => {
+  assert.ok(existsSync(path.join(appRoot, 'public/discovery.json')), 'discovery.json asset missing');
+  const discovery = JSON.parse(read('public/discovery.json'));
+  assert.equal(discovery.count, discovery.products.length, 'discovery count field must match records');
+  assert.ok(discovery.products.length > 0, 'discovery dataset is empty');
+  const ids = discovery.products.map((p) => p.product_id);
+  assert.equal(new Set(ids).size, ids.length, 'duplicate discovery product ids');
+  for (const product of discovery.products) {
+    for (const field of ['product_id', 'product_name', 'category', 'manufacturer',
+      'product_url', 'quality_classification', 'source_reliability', 'research_date']) {
+      assert.ok(field in product, `discovery record missing ${field}`);
+    }
+    assert.ok(['A', 'B', 'C', 'D'].includes(product.quality_classification),
+      `bad quality classification ${product.quality_classification}`);
+  }
+  // If the research dataset is present locally, counts must agree exactly.
+  const sourcePath = path.join(process.env.HOME || '', 'workspace/qc-vault-products/products.json');
+  if (existsSync(sourcePath)) {
+    const source = JSON.parse(readFileSync(sourcePath, 'utf8'));
+    const rows = Array.isArray(source) ? source : source.products;
+    assert.equal(discovery.products.length, rows.length,
+      'discovery.json is stale vs products.json; run node scripts/build-discovery.mjs');
+  }
+  for (const marker of ['data-route="discovery"', "discovery:['RESEARCHED PRODUCTS','Discovery']",
+    'qdiscovery-body', 'loadDiscovery', 'Browse Discovery', 'growing toward 10,000']) {
+    assert.ok(indexHtml.includes(marker), `canonical app is missing ${marker}`);
+  }
+  assert.ok(read('public/sitemap.xml').includes('#/discovery'), 'sitemap missing discovery');
+  const enhancements = read('src/qcv-enhancements.js');
+  for (const marker of ['filterDiscovery', '/discovery.json', 'qdiscovery-search',
+    'discovery-category', 'discovery-more', 'Evidence', 'not</b> QC-photo listings']) {
+    assert.ok(enhancements.includes(marker), `enhancements missing ${marker}`);
+  }
 });
