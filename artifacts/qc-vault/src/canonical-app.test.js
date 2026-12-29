@@ -107,7 +107,7 @@ test('QC Sources page is removed and old links route home', () => {
   assert.ok(!indexHtml.includes('sources.html'), 'canonical app still links to sources.html');
   assert.ok(!indexHtml.includes('QC Sources'), 'canonical app still mentions QC Sources');
   assert.ok(!existsSync(path.join(appRoot, 'public/sources.html')), 'public/sources.html should be deleted');
-  assert.match(indexHtml, /id==='sources'\|\|id==='source'\|\|id==='sellers'\)id='home'/);
+  assert.match(indexHtml, /id==='sources'\|\|id==='source'\|\|id==='sellers'\|\|id==='discovery'\)id='home'/);
 });
 
 test('sidebar, hamburger and notifications are wired', () => {
@@ -214,9 +214,9 @@ test('compact desktop sidebar fits main nav, Explore, Tools and footer at 800px 
   const row = px(/\.qcv-sidebtn \{ min-height: (\d+)px/);
   const label = 11 * 1.2 + 7 + 3;
   const foot = px(/\.qcv-sidefoot \{ margin-top: (\d+)px/) + 7 + 1 + 3 * row;
-  // Collapsed Explore: 9 main + 6 categories + Show more + 4 tools = 20 rows,
+  // Collapsed Explore: 8 main + 6 categories + Show more + 4 tools = 19 rows,
   // plus Explore and Tools section labels.
-  const total = sidebarPad + sidebarPadBottom + brand + 20 * row + 2 * label + foot;
+  const total = sidebarPad + sidebarPadBottom + brand + 19 * row + 2 * label + foot;
   assert.ok(total <= 800, `compact sidebar needs ${total.toFixed(1)}px, over an 800px viewport`);
 });
 
@@ -239,7 +239,7 @@ test('300-seller directory page is removed and old links route home', () => {
   assert.ok(!indexHtml.includes('300-seller'), 'canonical app still mentions the 300-seller directory');
   assert.ok(!indexHtml.includes('Browse sellers'), 'guide still links to the removed sellers page');
   assert.ok(!existsSync(path.join(appRoot, 'public/sellers.json')), 'public/sellers.json should be deleted');
-  assert.match(indexHtml, /id==='sellers'\)id='home'/);
+  assert.match(indexHtml, /id==='sellers'\|\|id==='discovery'\)id='home'/);
   const sitemap = read('public/sitemap.xml');
   assert.ok(!sitemap.includes('#/sellers'), 'sitemap still lists the removed sellers page');
   // Catalogue seller names/info stay: product cards and the individual
@@ -294,49 +294,25 @@ test('built-in catalogue has no sample/demo products without QC', () => {
   assert.ok(indexHtml.includes("toast('Product not found')"), 'removed-ID handling missing');
 });
 
-test('Discovery page is wired separately from the QC catalogue', () => {
-  assert.ok(existsSync(path.join(appRoot, 'public/discovery.json')), 'discovery.json asset missing');
-  const discovery = JSON.parse(read('public/discovery.json'));
-  assert.equal(discovery.count, discovery.products.length, 'discovery count field must match records');
-  assert.ok(discovery.products.length > 0, 'discovery dataset is empty');
-  const ids = discovery.products.map((p) => p.product_id);
-  assert.equal(new Set(ids).size, ids.length, 'duplicate discovery product ids');
-  for (const product of discovery.products) {
-    for (const field of ['product_id', 'product_name', 'category', 'manufacturer',
-      'product_url', 'quality_classification', 'source_reliability', 'research_date']) {
-      assert.ok(field in product, `discovery record missing ${field}`);
-    }
-    assert.ok(['A', 'B', 'C', 'D'].includes(product.quality_classification),
-      `bad quality classification ${product.quality_classification}`);
-  }
-  // If the research dataset is present locally, counts must agree exactly.
-  const sourcePath = path.join(process.env.HOME || '', 'workspace/qc-vault-products/products.json');
-  if (existsSync(sourcePath)) {
-    const source = JSON.parse(readFileSync(sourcePath, 'utf8'));
-    const rows = Array.isArray(source) ? source : source.products;
-    assert.equal(discovery.products.length, rows.length,
-      'discovery.json is stale vs products.json; run node scripts/build-discovery.mjs');
-  }
+test('Discovery section is removed and old links route home', () => {
+  assert.ok(!existsSync(path.join(appRoot, 'public/discovery.json')),
+    'discovery.json asset still present');
+  assert.ok(!existsSync(path.join(appRoot, '../../scripts/build-discovery.mjs')),
+    'build-discovery script still present');
   for (const marker of ['data-route="discovery"', "discovery:['RESEARCHED PRODUCTS','Discovery']",
-    'qdiscovery-body', 'loadDiscovery', 'Browse Discovery', 'growing toward 10,000']) {
-    assert.ok(indexHtml.includes(marker), `canonical app is missing ${marker}`);
+    'qdiscovery', 'loadDiscovery', 'Browse Discovery', 'Discovery — researched clothing',
+    'growing toward 10,000']) {
+    assert.ok(!indexHtml.includes(marker), `canonical app still contains ${marker}`);
   }
-  assert.ok(read('public/sitemap.xml').includes('#/discovery'), 'sitemap missing discovery');
+  assert.ok(!read('public/sitemap.xml').includes('#/discovery'),
+    'sitemap still lists the removed Discovery page');
   const enhancements = read('src/qcv-enhancements.js');
-  for (const marker of ['filterDiscovery', '/discovery.json', 'qdiscovery-search',
-    'discovery-category', 'discovery-more', 'Evidence', 'not</b> QC-photo listings']) {
-    assert.ok(enhancements.includes(marker), `enhancements missing ${marker}`);
+  for (const marker of ['filterDiscovery', '/discovery.json', 'qdiscovery',
+    'discovery-category', 'discoveryState', 'DISCOVERY_DEFAULT_CATEGORY']) {
+    assert.ok(!enhancements.includes(marker), `enhancements still contain ${marker}`);
   }
-  // Clothing-first: Discovery defaults to Clothing, copy is honest about
-  // earlier mixed batches, and counts are computed, not hardcoded.
-  assert.ok(enhancements.includes("DISCOVERY_DEFAULT_CATEGORY = 'Clothing'"),
-    'Discovery default category is not Clothing');
-  assert.ok(enhancements.includes('category: DISCOVERY_DEFAULT_CATEGORY'),
-    'Discovery state does not default to the clothing category');
-  assert.ok(enhancements.includes('Clothing first:'),
-    'Discovery intro does not lead with clothing');
-  assert.ok(enhancements.includes('new batches are clothing-only'),
-    'Discovery intro missing clothing-only batches note');
-  assert.ok(indexHtml.includes('Discovery — researched clothing'),
-    'home Discovery teaser does not lead with clothing');
+  assert.ok(!read('src/qc-vault-theme.css').includes('qdiscovery'),
+    'theme still contains Discovery styles');
+  // Old #/discovery links land on Home, like #/sources and #/sellers.
+  assert.match(indexHtml, /id==='sellers'\|\|id==='discovery'\)id='home'/);
 });
