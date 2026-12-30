@@ -55,7 +55,12 @@ and fails if the copies drift apart.
 ## Catalogue honesty
 
 - The 12 sample/demo records with no QC references were removed on
-  2026-12-29; every built-in record now has QC references (191 records).
+  2026-12-29; every built-in record now has QC references (352 records: 191 existing plus
+  161 QC-backed Taobao clothing items added 2026-12-29 from Reddit/QC-site
+  research batches QCV-0301–QCV-1600; no-QC, 1688/Weidian-labelled and
+  logo-flagged batch items stay dataset-only). QC counts are as recorded
+  in the research data (photo counts where stated, otherwise distinct QC
+  source links), not a quality guarantee.
 - The records are unverified listings copied from public QC index
   pages (ImgQC / QCRadar / doppel-fit.cn snapshots). Prices and QC counts are
   source snapshots, not guarantees of stock, quality or authenticity.
@@ -94,5 +99,4 @@ node --test src/*.test.js
 
 The researched-products Discovery section was removed at the user's request
 (29 Dec 2026): page, nav, home teaser, `discovery.json` asset and its build
-script are gone, and `#/discovery` lands on Home. The 191-record QC
-catalogue is unchanged.
+script are gone, and `#/discovery` lands on Home. The QC catalogue is unchanged by the Discovery removal.
