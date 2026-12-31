@@ -1456,3 +1456,12 @@ test('Discovery section is removed and old links route home', () => {
   // Old #/discovery links land on Home, like #/sources and #/sellers.
   assert.match(indexHtml, /id==='sellers'\|\|id==='discovery'\)id='home'/);
 });
+
+test('every inline script parses (a syntax error kills all buttons)', () => {
+  const scripts = [...indexHtml.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)]
+    .map(m => m[1]).filter(s => s.trim());
+  assert.ok(scripts.length >= 2, 'expected inline scripts');
+  for (const [i, src] of scripts.entries()) {
+    assert.doesNotThrow(() => new Function(src), `inline script ${i} does not parse`);
+  }
+});
